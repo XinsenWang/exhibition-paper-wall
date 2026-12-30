@@ -1,0 +1,5737 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lighting="gallery-warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Published Research Archive — 实体展厅论文展示墙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+/* --- tokens.css --- */
+/* ==========================================================================
+   Exhibition Paper Wall — Design Tokens & Lighting Atmospheres
+   7-Layer Physical Space Architecture (Layers 0 through 6)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Spatial Architecture */
+  --concrete-width: 96px;
+  --rail-gap-y: 78px;
+  --rail-padding-x: 44px;
+  --paper-gap-x: 42px;
+  --wall-scale: 1;
+
+  /* Unified 75-deg Top-Front Track Spotlight Shadow Vector (down + slight right) */
+  --shadow-dir-x: 2px;
+  --shadow-dir-y: 10px;
+
+  /* Lighting Palette — Default: Gallery Warm (4300K) */
+  --wall-base-tint: #efece6;
+  --concrete-base-tint: #aaa8a2;
+  --spot-color-core: rgba(255, 246, 228, 0.24);
+  --spot-color-mid: rgba(255, 241, 214, 0.10);
+  --ambient-top-glow: rgba(255, 248, 232, 0.22);
+  --ambient-bottom-vignette: rgba(36, 30, 22, 0.16);
+  --ambient-side-vignette: rgba(32, 27, 21, 0.08);
+  --wall-tint-overlay: rgba(255, 241, 218, 0.07);
+
+  /* Materials & Ink */
+  --ink-primary: #1c1b19;
+  --ink-secondary: #534f49;
+  --ink-muted: #847e75;
+  --cardstock-bg: #fcfbf8;
+  --cardstock-border: rgba(35, 31, 26, 0.12);
+  --paper-base: #fbfaf7;
+
+  /* Morandi Washi Tape Pigment Tokens (desaturated architectural palette) */
+  --washi-terracotta-bg: rgba(176, 94, 76, 0.90);
+  --washi-terracotta-ink: #fdf9f5;
+  --washi-ochre-bg: rgba(182, 146, 86, 0.90);
+  --washi-ochre-ink: #fdfbf5;
+  --washi-slate-bg: rgba(93, 117, 134, 0.90);
+  --washi-slate-ink: #f6f9fb;
+  --washi-sage-bg: rgba(104, 125, 105, 0.90);
+  --washi-sage-ink: #f7faf7;
+  --washi-plum-bg: rgba(126, 98, 116, 0.90);
+  --washi-plum-ink: #faf6f9;
+  --washi-charcoal-bg: rgba(58, 56, 53, 0.90);
+  --washi-charcoal-ink: #f6f5f2;
+
+  /* Frosted Glass Capsule Tokens */
+  --glass-bg: rgba(250, 248, 244, 0.78);
+  --glass-border: rgba(35, 31, 26, 0.11);
+  --glass-shadow: 0 14px 40px -10px rgba(22, 18, 14, 0.22), 0 2px 6px rgba(22, 18, 14, 0.08);
+  --glass-hover: rgba(35, 31, 26, 0.06);
+  --accent-bronze: #8e5a3b;
+  --accent-bronze-soft: rgba(142, 90, 59, 0.13);
+
+  /* Physical Easing Curves */
+  --ease-pendulum: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-flip-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Strict 7-Layer Z-Index Hierarchy */
+  --z-wall: 0;
+  --z-lighting: 10;
+  --z-cable: 20;
+  --z-paper: 30;
+  --z-clips: 40;
+  --z-plaque: 50;
+  --z-controls: 100;
+  --z-reader: 500;
+  --z-modal: 700;
+  --z-toast: 900;
+}
+
+/* Daylight Exhibition Hall Atmosphere (5400K crisp museum skylight) */
+[data-lighting="daylight-museum"] {
+  --wall-base-tint: #f3f3f1;
+  --spot-color-core: rgba(255, 255, 255, 0.28);
+  --spot-color-mid: rgba(240, 245, 252, 0.11);
+  --ambient-top-glow: rgba(252, 254, 255, 0.26);
+  --ambient-bottom-vignette: rgba(24, 28, 34, 0.11);
+  --ambient-side-vignette: rgba(24, 28, 34, 0.05);
+  --wall-tint-overlay: rgba(232, 241, 250, 0.08);
+  --glass-bg: rgba(252, 253, 255, 0.80);
+  --accent-bronze: #3f5c73;
+  --accent-bronze-soft: rgba(63, 92, 115, 0.12);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--wall-base-tint);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Responsive Concrete Column Width */
+@media (max-width: 1180px) {
+  :root {
+    --concrete-width: 74px;
+    --rail-padding-x: 30px;
+    --paper-gap-x: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --concrete-width: 48px;
+    --rail-padding-x: 18px;
+    --paper-gap-x: 20px;
+    --rail-gap-y: 58px;
+  }
+}
+
+
+/* --- wall.css --- */
+/* ==========================================================================
+   Layers 0, 1 & 2: Architectural Wall, Concrete Column, Track Lighting,
+   and Horizontal Stainless Steel Cable Rails
+   ========================================================================== */
+
+/* Viewport Frame & Panoramic Canvas Support */
+.gallery-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: filter 0.45s var(--ease-flip-in), transform 0.45s var(--ease-flip-in);
+}
+
+.gallery-viewport.is-panoramic {
+  height: 100vh;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.gallery-viewport.is-panoramic.is-dragging {
+  cursor: grabbing;
+}
+
+body.is-reader-open .gallery-viewport {
+  filter: brightness(0.68) blur(4px);
+}
+
+/* Layer 0: Architectural Plaster Wall Surface */
+.gallery-canvas {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+
+  /* Seamless 512x512 matte mineral plaster texture */
+  background-color: var(--wall-base-tint);
+  background-image: url("./assets/textures/wall-plaster.webp");
+  background-repeat: repeat;
+  background-size: 512px 512px;
+  z-index: var(--z-wall);
+}
+
+.gallery-viewport.is-panoramic .gallery-canvas {
+  width: max-content;
+  min-width: 100vw;
+  min-height: 100vh;
+  padding-right: 160px;
+}
+
+/* Layer 0b: Left Structural Fair-Faced Concrete Column (Shimizu Concrete) */
+.concrete-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--concrete-width);
+  z-index: 2;
+
+  background-color: var(--concrete-base-tint);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 16%,
+      rgba(0, 0, 0, 0.02) 78%,
+      rgba(0, 0, 0, 0.16) 98%,
+      rgba(22, 20, 18, 0.42) 100%
+    ),
+    url("./assets/textures/wall-concrete.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 384px 384px;
+
+  /* 1px architectural expansion joint + 12px ambient shadow cast onto plaster wall */
+  border-right: 1px solid rgba(38, 35, 31, 0.48);
+  box-shadow:
+    inset -2px 0 3px rgba(255, 255, 255, 0.11),
+    6px 0 14px -2px rgba(25, 21, 17, 0.24),
+    14px 0 26px -6px rgba(25, 21, 17, 0.12);
+}
+
+/* Subtle architectural formwork tie-hole accents on concrete column */
+.concrete-column::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(28, 26, 24, 0.26) 0 3.2px,
+    rgba(255, 255, 255, 0.16) 3.4px 4.4px,
+    transparent 4.6px
+  );
+  background-size: var(--concrete-width) 260px;
+  background-position: 0 72px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Subtle architectural horizontal expansion reveal at top of concrete pillar */
+.concrete-column::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 519px,
+    rgba(25, 23, 21, 0.14) 519px 520px,
+    rgba(255, 255, 255, 0.12) 520px 521px
+  );
+  pointer-events: none;
+}
+
+/* Minimal Museum Wall Title Plaque (etched delicately into upper wall space) */
+.wall-curatorial-header {
+  position: relative;
+  z-index: 4;
+  margin-left: var(--concrete-width);
+  padding: 46px var(--rail-padding-x) 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.curatorial-title-block {
+  max-width: 720px;
+}
+
+.curatorial-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+
+.curatorial-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.08;
+  color: rgba(28, 26, 24, 0.88);
+  margin: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.curatorial-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.curatorial-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(35, 31, 26, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.curatorial-stat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-bronze);
+}
+
+/* Layer 1: Overhead Track Spotlight Environment Lighting Field (75 deg) */
+.lighting-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lighting);
+  pointer-events: none;
+  background-image:
+    /* Primary warm track-light pools across ceiling line */
+    radial-gradient(ellipse 30% 42% at 22% -4%, var(--spot-color-core) 0%, var(--spot-color-mid) 46%, transparent 78%),
+    radial-gradient(ellipse 32% 45% at 52% -6%, var(--spot-color-core) 0%, var(--spot-color-mid) 48%, transparent 80%),
+    radial-gradient(ellipse 30% 42% at 82% -4%, var(--spot-color-core) 0%, var(--spot-color-mid) 46%, transparent 78%),
+    /* Subtle overall ceiling wash & gallery floor attenuation vignette */
+    linear-gradient(
+      180deg,
+      var(--ambient-top-glow) 0%,
+      var(--wall-tint-overlay) 22%,
+      transparent 55%,
+      var(--ambient-bottom-vignette) 100%
+    ),
+    radial-gradient(ellipse 92% 85% at 52% 44%, transparent 62%, var(--ambient-side-vignette) 100%);
+  transition: opacity 0.5s ease;
+}
+
+/* Exhibition Rails Stack */
+.exhibition-rails {
+  position: relative;
+  z-index: var(--z-cable);
+  padding: 28px 0 156px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap-y);
+}
+
+/* Single Horizontal Rail Band */
+.cable-rail-section {
+  position: relative;
+  width: 100%;
+  padding-top: 22px;
+}
+
+/* Etched Metal Year / Rail Marker on the Left Concrete Column (below cable anchor) */
+.concrete-rail-marker {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  width: var(--concrete-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+  pointer-events: none;
+  user-select: none;
+}
+
+.concrete-marker-year {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(32, 30, 27, 0.72);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.36),
+    0 -1px 0 rgba(18, 16, 14, 0.22);
+  padding: 3px 8px;
+  border-top: 1px solid rgba(36, 33, 29, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.05));
+  border-radius: 2px;
+}
+
+.concrete-marker-sub {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(42, 39, 35, 0.56);
+}
+
+/* Layer 2: Tensioned Horizontal Stainless Steel Cable & Cast Wall Shadow */
+.steel-cable-track {
+  position: absolute;
+  top: 22px;
+  left: calc(var(--concrete-width) * 0.5);
+  right: 16px;
+  height: 2px;
+  z-index: var(--z-cable);
+  pointer-events: none;
+
+  /* Braided stainless steel metallic sheen */
+  background:
+    repeating-linear-gradient(
+      62deg,
+      rgba(255, 255, 255, 0.28) 0 2px,
+      rgba(52, 56, 60, 0.22) 2px 4px
+    ),
+    linear-gradient(
+      180deg,
+      #f2f4f6 0%,
+      #c6cbd0 42%,
+      #7c8288 78%,
+      #595e64 100%
+    );
+
+  /* Realistic ~1.5cm wall stand-off soft downward cable shadow */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28),
+    0 7px 3px rgba(24, 20, 15, 0.18),
+    0 9px 7px rgba(24, 20, 15, 0.09);
+}
+
+/* Stainless Steel Wall Standoff Anchors (using cropped true-alpha hardware PNGs) */
+.cable-anchor {
+  position: absolute;
+  top: 23px;
+  transform: translate(-50%, -50%);
+  z-index: 24;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(1px 5px 4px rgba(18, 15, 11, 0.34));
+}
+
+.cable-anchor--left {
+  left: calc(var(--concrete-width) * 0.54);
+  width: 34px;
+  height: auto;
+}
+
+.cable-anchor--right {
+  right: 8px;
+  left: auto;
+  transform: translate(0, -50%) scaleX(-1);
+  width: 32px;
+  height: auto;
+}
+
+.cable-anchor--mid {
+  width: 28px;
+  height: auto;
+  opacity: 0.96;
+}
+
+/* Papers Row Suspended Along the Cable */
+.rail-papers-row {
+  position: relative;
+  margin-left: var(--concrete-width);
+  padding: 20px var(--rail-padding-x) 30px;
+  display: grid;
+  grid-template-columns: repeat(var(--rail-cols, 5), minmax(0, 1fr));
+  gap: var(--paper-gap-x);
+  align-items: start;
+  z-index: var(--z-paper);
+}
+
+.gallery-viewport.is-panoramic .rail-papers-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 54px;
+}
+
+.gallery-viewport.is-panoramic .paper-hang-unit {
+  width: 256px;
+  flex: 0 0 256px;
+}
+
+/* Empty Gallery State */
+.gallery-empty-state {
+  margin: 40px auto;
+  margin-left: calc(var(--concrete-width) + 44px);
+  max-width: 460px;
+  padding: 36px 32px;
+  background: rgba(252, 251, 248, 0.86);
+  border: 1px dashed rgba(35, 31, 26, 0.22);
+  border-radius: 6px;
+  text-align: center;
+  box-shadow: 0 12px 26px -8px rgba(24, 20, 15, 0.14);
+}
+
+.gallery-empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.gallery-empty-state p {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  margin: 0 0 18px;
+  line-height: 1.6;
+}
+
+/* Clean Photography Mode hides curatorial clutter & placeholder slot */
+body.is-clean-mode .wall-curatorial-header,
+body.is-clean-mode .paper-add-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .wall-curatorial-header {
+    padding: 28px 18px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .concrete-marker-year {
+    font-size: 10px;
+    padding: 2px 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .concrete-marker-sub {
+    display: none;
+  }
+
+  .cable-anchor--left {
+    width: 24px;
+  }
+
+  .cable-anchor--right,
+  .cable-anchor--mid {
+    width: 22px;
+  }
+}
+
+
+/* --- paper.css --- */
+/* ==========================================================================
+   Layers 3, 4 & 5: Physical A4 Paper Sheets, Multi-Layer Curl Shadows,
+   Matte Paper Grain Overlay, Black Binder Clips, Museum Plaques, Washi Badges
+   ========================================================================== */
+
+/* Individual Paper Suspension Unit (anchors to the cable overhead) */
+.paper-hang-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: 8px;
+  max-width: 310px;
+  width: 100%;
+  margin: 0 auto;
+  z-index: var(--z-paper);
+}
+
+/* Layer 4: Twin Black Metal Binder Clips (remain pinned to cable during FLIP!) */
+.binder-clips-group {
+  position: absolute;
+  top: -34px;
+  left: 0;
+  right: 0;
+  height: 58px;
+  z-index: var(--z-clips);
+  pointer-events: none;
+}
+
+.binder-clip {
+  position: absolute;
+  top: 0;
+  width: 13.5%;
+  min-width: 26px;
+  max-width: 40px;
+  height: auto;
+  transform-origin: 50% 82%;
+  filter: drop-shadow(1px 3px 2.5px rgba(16, 14, 11, 0.38));
+  transition: transform 0.38s var(--ease-pendulum), filter 0.38s var(--ease-pendulum);
+}
+
+.binder-clip--left {
+  left: 16%;
+  transform: translateX(-50%) rotate(var(--clip-left-rot, -1.1deg));
+}
+
+.binder-clip--right {
+  left: 84%;
+  transform: translateX(-50%) rotate(var(--clip-right-rot, 1.2deg));
+}
+
+/* Subtle metallic response when paper is lifted on hover */
+.paper-hang-unit:hover .binder-clip--left {
+  transform: translateX(-50%) rotate(calc(var(--clip-left-rot, -1.1deg) - 0.8deg)) translateY(-0.5px);
+}
+
+.paper-hang-unit:hover .binder-clip--right {
+  transform: translateX(-50%) rotate(calc(var(--clip-right-rot, 1.2deg) + 0.8deg)) translateY(-0.5px);
+}
+
+/* Layer 3: Physical A4 Printed Paper Sheet (strict 210 / 297 aspect ratio) */
+.paper-sheet-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  padding: 0;
+  border: none;
+  background: var(--paper-base);
+  text-align: left;
+  outline: none;
+
+  /* Pendulum Micro-Physics anchored at top binder-clip midpoint */
+  transform-origin: 50% 0%;
+  transform: perspective(1100px) rotate(var(--paper-tilt, 0deg)) rotateX(0deg) scale(1);
+  transition:
+    transform 0.52s var(--ease-pendulum),
+    box-shadow 0.52s var(--ease-pendulum),
+    opacity 0.22s ease;
+
+  /* Multi-layer shadow: near-wall top contact + mid-distance soft hover shadow */
+  box-shadow:
+    0 2px 3px rgba(22, 19, 14, 0.13),
+    0 10px 18px -4px rgba(22, 19, 14, 0.19),
+    inset 0 0 0 1px rgba(28, 25, 20, 0.06);
+
+  will-change: transform, box-shadow;
+}
+
+/* Bottom gravity curl & subtle outward humidity-lift shadows (left + right flared corners) */
+.paper-sheet-button::before,
+.paper-sheet-button::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 46%;
+  height: 18px;
+  z-index: -1;
+  pointer-events: none;
+  transition: transform 0.52s var(--ease-pendulum), opacity 0.52s var(--ease-pendulum), filter 0.52s var(--ease-pendulum);
+}
+
+.paper-sheet-button::before {
+  left: 4px;
+  background: rgba(20, 17, 13, 0.24);
+  filter: blur(7px);
+  transform: skewX(-10deg) rotate(-2.4deg);
+  transform-origin: bottom right;
+}
+
+.paper-sheet-button::after {
+  right: 4px;
+  background: rgba(20, 17, 13, 0.27);
+  filter: blur(8px);
+  transform: skewX(11deg) rotate(2.6deg);
+  transform-origin: bottom left;
+}
+
+/* Pendulum Hover: gently lifts the lower edge of the A4 sheet like checking it with fingertips */
+.paper-hang-unit:hover .paper-sheet-button,
+.paper-sheet-button:focus-visible {
+  transform: perspective(1100px) rotate(calc(var(--paper-tilt, 0deg) * 0.45)) rotateX(3.2deg) translateY(-2px) scale(1.024);
+  box-shadow:
+    0 3px 5px rgba(22, 19, 14, 0.14),
+    0 22px 34px -6px rgba(22, 19, 14, 0.24),
+    0 6px 14px rgba(22, 19, 14, 0.10),
+    inset 0 0 0 1px rgba(28, 25, 20, 0.08);
+}
+
+.paper-hang-unit:hover .paper-sheet-button::before {
+  transform: skewX(-13deg) rotate(-3.6deg) translateY(9px);
+  opacity: 0.85;
+  filter: blur(11px);
+}
+
+.paper-hang-unit:hover .paper-sheet-button::after {
+  transform: skewX(14deg) rotate(3.8deg) translateY(10px);
+  opacity: 0.9;
+  filter: blur(12px);
+}
+
+.paper-sheet-button:focus-visible {
+  outline: 2px solid var(--accent-bronze);
+  outline-offset: 4px;
+}
+
+/* Detached ghost state while paper is lifted into the smooth FLIP reader */
+.paper-hang-unit.is-detached .paper-sheet-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.paper-hang-unit.is-detached .paper-plaque,
+.paper-hang-unit.is-detached .washi-badge {
+  opacity: 0.2;
+  transition: opacity 0.25s ease;
+}
+
+/* Clipping Frame Inside the A4 Paper */
+.paper-print-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper-base);
+}
+
+/* Scheme A: Authentic Rendered First Page of Published PDF */
+.paper-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  background: #ffffff;
+  filter: contrast(1.015) saturate(0.96);
+}
+
+/* Matte 100gsm Paper Cellulose Fiber Overlay (multiply) */
+.paper-grain-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: url("./assets/textures/paper-grain.webp");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle Grazing Light Sheen Across Slightly Curved Paper */
+.paper-curvature-sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      104deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 24%,
+      rgba(36, 30, 22, 0.045) 54%,
+      rgba(255, 255, 255, 0.10) 78%,
+      rgba(26, 22, 16, 0.05) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 16%,
+      transparent 82%,
+      rgba(28, 23, 18, 0.06) 100%
+    );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Subtle hover read cue pill positioned cleanly in top-left clear zone */
+.paper-read-hint {
+  position: absolute;
+  left: 10px;
+  top: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: rgba(24, 22, 20, 0.82);
+  color: #f8f6f2;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-pendulum);
+  pointer-events: none;
+}
+
+.paper-hang-unit:hover .paper-read-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Scheme B: High-Fidelity Academic Two-Column Fallback Typesetting Template
+   (used automatically for Accepted / In-Press papers without PDF/cover yet)
+   ========================================================================== */
+.paper-typeset-fallback {
+  width: 100%;
+  height: 100%;
+  padding: 10% 8.5% 9%;
+  background: #fdfcf9;
+  color: #191919;
+  display: flex;
+  flex-direction: column;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  overflow: hidden;
+}
+
+.typeset-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1.5px solid #222;
+  border-bottom: 0.5px solid #888;
+  padding: 3px 0;
+  margin-bottom: 8px;
+  font-family: var(--font-sans);
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4a4a4a;
+}
+
+.typeset-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.24;
+  margin: 0 0 5px;
+  color: #111;
+}
+
+.typeset-authors {
+  font-size: 6.8px;
+  color: #3a3a3a;
+  margin: 0 0 3px;
+  line-height: 1.3;
+}
+
+.typeset-affil {
+  font-size: 5.5px;
+  font-style: italic;
+  color: #666;
+  margin: 0 0 7px;
+}
+
+.typeset-abstract-box {
+  border-top: 0.75px solid #2a2a2a;
+  border-bottom: 0.75px solid #2a2a2a;
+  padding: 5px 0;
+  margin-bottom: 7px;
+}
+
+.typeset-abstract-label {
+  font-family: var(--font-sans);
+  font-size: 5.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  color: #222;
+}
+
+.typeset-abstract-text {
+  font-size: 5.8px;
+  line-height: 1.38;
+  color: #2b2b2b;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.typeset-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.typeset-col-heading {
+  font-family: var(--font-sans);
+  font-size: 6px;
+  font-weight: 700;
+  margin: 0 0 3px;
+  color: #1c1c1c;
+}
+
+.typeset-col-body {
+  font-size: 5.2px;
+  line-height: 1.42;
+  color: #3b3b3b;
+  text-align: justify;
+  margin: 0;
+}
+
+.typeset-footer {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 0.5px solid #bbb;
+  font-family: var(--font-mono);
+  font-size: 5px;
+  color: #666;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   Layer 5a: Tilted Washi Tape / Paper Corner Badges (Morandi Matte Palette)
+   ========================================================================== */
+.washi-badge {
+  position: absolute;
+  z-index: var(--z-plaque);
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 2px 5px rgba(24, 20, 15, 0.22);
+
+  /* Subtle hand-torn serrated tape ends via polygon clip-path */
+  clip-path: polygon(
+    0% 6%, 3% 0%, 97% 0%, 100% 8%,
+    98% 24%, 100% 42%, 98% 60%, 100% 78%, 97% 100%,
+    3% 100%, 0% 88%, 2% 68%, 0% 48%, 2% 28%
+  );
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 22%,
+    rgba(0, 0, 0, 0.04) 76%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+}
+
+.washi-badge--top-right {
+  top: 18px;
+  right: -12px;
+  transform: rotate(11deg);
+}
+
+.washi-badge--bottom-right {
+  bottom: 58px;
+  right: -10px;
+  transform: rotate(-10deg);
+}
+
+.washi-badge--top-left {
+  top: 18px;
+  left: -12px;
+  transform: rotate(-11deg);
+}
+
+.washi-badge--terracotta {
+  background-color: var(--washi-terracotta-bg);
+  color: var(--washi-terracotta-ink);
+}
+
+.washi-badge--ochre {
+  background-color: var(--washi-ochre-bg);
+  color: var(--washi-ochre-ink);
+}
+
+.washi-badge--slate {
+  background-color: var(--washi-slate-bg);
+  color: var(--washi-slate-ink);
+}
+
+.washi-badge--sage {
+  background-color: var(--washi-sage-bg);
+  color: var(--washi-sage-ink);
+}
+
+.washi-badge--plum {
+  background-color: var(--washi-plum-bg);
+  color: var(--washi-plum-ink);
+}
+
+.washi-badge--charcoal {
+  background-color: var(--washi-charcoal-bg);
+  color: var(--washi-charcoal-ink);
+}
+
+/* ==========================================================================
+   Layer 5b: Museum Archival Cardstock Plaque (with Publisher SVG + DOI QR)
+   ========================================================================== */
+.paper-plaque {
+  position: relative;
+  z-index: var(--z-plaque);
+  margin: -9px -3px 0 auto;
+  width: 97%;
+  min-width: 196px;
+  background: var(--cardstock-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(239, 235, 226, 0.35));
+  border: 1px solid var(--cardstock-border);
+  border-radius: 2px;
+  padding: 7px 8px 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  box-shadow:
+    0 2px 3px rgba(24, 20, 15, 0.11),
+    0 8px 16px -6px rgba(24, 20, 15, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.38s var(--ease-pendulum), box-shadow 0.38s var(--ease-pendulum);
+}
+
+.paper-hang-unit:hover .paper-plaque {
+  transform: translateY(2px);
+  box-shadow:
+    0 3px 5px rgba(24, 20, 15, 0.12),
+    0 12px 22px -7px rgba(24, 20, 15, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.plaque-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.plaque-publisher-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #312e2a;
+}
+
+.plaque-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plaque-journal {
+  font-family: var(--font-display);
+  font-size: 12.2px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-citation-line {
+  font-family: var(--font-mono);
+  font-size: 8.8px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-partition-line {
+  font-family: var(--font-mono);
+  font-size: 8.3px;
+  letter-spacing: 0.02em;
+  color: var(--accent-bronze);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-qr-wrap {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 27, 22, 0.12);
+  border-radius: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.plaque-qr-wrap:hover {
+  transform: scale(1.12);
+  border-color: var(--accent-bronze);
+}
+
+.plaque-qr-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Understated Curatorial Slot for Adding More Papers Directly on the Rail */
+.paper-add-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 290px;
+  margin: 8px auto 0;
+  aspect-ratio: 210 / 297;
+  border: 1.5px dashed rgba(46, 42, 36, 0.22);
+  background: rgba(252, 250, 246, 0.26);
+  color: var(--ink-secondary);
+  border-radius: 2px;
+  padding: 20px;
+  text-align: center;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.35s var(--ease-pendulum),
+    opacity 0.3s ease;
+}
+
+.paper-add-slot:hover,
+.paper-add-slot.is-dragover {
+  background: rgba(252, 250, 246, 0.62);
+  border-color: var(--accent-bronze);
+  color: var(--ink-primary);
+  transform: translateY(-2px);
+}
+
+.paper-add-slot-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(46, 42, 36, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 300;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.paper-add-slot-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.paper-add-slot-sub {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+
+/* --- reader.css --- */
+/* ==========================================================================
+   Silky FLIP Take-Down Choreography & Archival PDF Reader Stage
+   ========================================================================== */
+
+/* Floating Clone Used for GPU-Composited FLIP Lift-Off & Re-Clip Return */
+.flip-flying-sheet {
+  position: fixed;
+  z-index: 620;
+  margin: 0;
+  pointer-events: none;
+  background: var(--paper-base);
+  overflow: hidden;
+  box-shadow:
+    0 24px 64px -10px rgba(10, 8, 6, 0.52),
+    0 8px 20px rgba(10, 8, 6, 0.26);
+  will-change: transform, opacity;
+  transform-origin: top left;
+}
+
+.flip-flying-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Main Reader Modal Backdrop */
+.reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-reader);
+  display: flex;
+  background: rgba(20, 18, 16, 0.78);
+  backdrop-filter: blur(18px) saturate(110%);
+  -webkit-backdrop-filter: blur(18px) saturate(110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s var(--ease-flip-in);
+}
+
+.reader-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reader-shell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Left Side: Interactive Archival Reading Desk */
+.reader-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 8%, rgba(255, 248, 234, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(28, 26, 23, 0.58) 0%, rgba(18, 16, 14, 0.72) 100%);
+  overflow: hidden;
+}
+
+/* Floating Top Reader Control Bar */
+.reader-toolbar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(26, 24, 21, 0.76);
+  border-bottom: 1px solid rgba(255, 252, 246, 0.10);
+  color: #f4f1ea;
+  transform: translateY(-16px);
+  opacity: 0;
+  transition: transform 0.44s var(--ease-flip-in) 0.12s, opacity 0.36s ease 0.12s;
+}
+
+.reader-overlay.is-settled .reader-toolbar {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.reader-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 252, 246, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #efeae0;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.reader-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 252, 246, 0.26);
+}
+
+.reader-btn.is-active {
+  background: rgba(235, 224, 206, 0.22);
+  border-color: rgba(235, 224, 206, 0.48);
+  color: #ffffff;
+}
+
+.reader-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.reader-btn--icon {
+  width: 32px;
+  padding: 0;
+}
+
+.reader-page-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.86);
+  padding: 0 6px;
+}
+
+.reader-page-input {
+  width: 44px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 252, 246, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.reader-zoom-readout {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(244, 241, 234, 0.85);
+}
+
+.reader-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 252, 246, 0.14);
+  margin: 0 4px;
+}
+
+/* Main Body Inside Reader Stage: Optional Thumbnails + Page Viewport */
+.reader-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Collapsible Thumbnail Strip */
+.reader-thumbs {
+  width: 144px;
+  flex: 0 0 144px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 12px 28px;
+  background: rgba(16, 15, 13, 0.56);
+  border-right: 1px solid rgba(255, 252, 246, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: width 0.3s var(--ease-flip-in), flex-basis 0.3s var(--ease-flip-in), padding 0.3s ease, opacity 0.25s ease;
+}
+
+.reader-thumbs.is-collapsed {
+  width: 0;
+  flex-basis: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-right-color: transparent;
+  overflow: hidden;
+}
+
+.reader-thumb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(240, 236, 228, 0.72);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.reader-thumb-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reader-thumb-item.is-active {
+  border-color: rgba(226, 197, 158, 0.78);
+  background: rgba(226, 197, 158, 0.14);
+  color: #ffffff;
+}
+
+.reader-thumb-canvas {
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  background: #f8f6f2;
+  border-radius: 1px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+  display: block;
+}
+
+.reader-thumb-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+/* Scrollable Archival PDF Pages Viewport */
+.reader-pages-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  overflow: auto;
+  padding: 30px 36px 72px;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.reader-pages-viewport.is-hidden-for-flip {
+  visibility: hidden;
+}
+
+/* Single-page mode centers smoothly with subtle turn animation */
+.reader-pages-viewport.is-single-mode {
+  justify-content: flex-start;
+}
+
+.reader-page-frame {
+  position: relative;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.56),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease-flip-in), opacity 0.28s ease;
+}
+
+.reader-page-frame.is-entering {
+  animation: pageTurnIn 0.34s var(--ease-flip-in) both;
+}
+
+@keyframes pageTurnIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reader-page-canvas,
+.reader-page-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reader-page-preview {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: top center;
+  transition: opacity 0.3s ease;
+}
+
+.reader-page-preview.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle paper tooth in reader mode for warm museum continuity */
+.reader-page-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("./assets/textures/paper-grain.webp");
+  background-size: 420px 420px;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.reader-page-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(24, 22, 20, 0.55);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.reader-page-skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(120deg, #faf8f4 30%, #f1ede5 50%, #faf8f4 70%);
+  background-size: 220% 100%;
+  animation: skeletonSweep 1.6s ease-in-out infinite;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@keyframes skeletonSweep {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Interactive High-Res Magnifier Loupe */
+.reader-loupe {
+  position: fixed;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 252, 246, 0.86);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(24, 22, 20, 0.25);
+  pointer-events: none;
+  z-index: 640;
+  overflow: hidden;
+  display: none;
+  background: #ffffff;
+}
+
+.reader-loupe.is-visible {
+  display: block;
+}
+
+.reader-loupe canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating Page Prev/Next Side Handles in Single-Page Mode */
+.reader-side-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 42px;
+  height: 68px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 252, 246, 0.14);
+  background: rgba(24, 22, 20, 0.52);
+  color: #f4f1ea;
+  display: none;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.reader-stage.is-single-mode .reader-side-nav {
+  display: grid;
+}
+
+.reader-side-nav:hover:not(:disabled) {
+  background: rgba(24, 22, 20, 0.82);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.reader-side-nav:disabled {
+  opacity: 0.22;
+  cursor: not-allowed;
+}
+
+.reader-side-nav--prev { left: 16px; }
+.reader-side-nav--next { right: 16px; }
+
+/* ==========================================================================
+   Right Side: Minimalist White Archival Academic Dossier Drawer
+   ========================================================================== */
+.reader-dossier {
+  width: 430px;
+  flex: 0 0 430px;
+  height: 100%;
+  background: #fdfcf9;
+  color: var(--ink-primary);
+  border-left: 1px solid rgba(28, 25, 20, 0.10);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(36px);
+  opacity: 0;
+  transition:
+    transform 0.48s var(--ease-flip-in) 0.14s,
+    opacity 0.4s ease 0.14s,
+    width 0.36s var(--ease-flip-in),
+    flex-basis 0.36s var(--ease-flip-in);
+}
+
+.reader-overlay.is-settled .reader-dossier {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.reader-shell.is-focus-read .reader-dossier {
+  width: 0;
+  flex-basis: 0;
+  opacity: 0;
+  border-left-color: transparent;
+  pointer-events: none;
+}
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(28, 25, 20, 0.08);
+  background: rgba(248, 246, 241, 0.72);
+}
+
+.dossier-venue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.dossier-venue-chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dossier-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(28, 25, 20, 0.14);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dossier-close-btn:hover {
+  background: #f2efe9;
+  border-color: rgba(28, 25, 20, 0.28);
+}
+
+.dossier-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 24px 26px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dossier-title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.24;
+  margin: 0;
+  color: #161513;
+}
+
+.dossier-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.dossier-author-self {
+  color: var(--ink-primary);
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--accent-bronze);
+  padding-bottom: 1px;
+}
+
+.dossier-author-corr {
+  color: var(--accent-bronze);
+  font-weight: 600;
+}
+
+.dossier-affiliation {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: -10px 0 0;
+  line-height: 1.45;
+}
+
+/* Metrics Grid */
+.dossier-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dossier-metric-card {
+  padding: 10px 12px;
+  background: #f6f4ef;
+  border: 1px solid rgba(28, 25, 20, 0.07);
+  border-radius: 5px;
+}
+
+.dossier-metric-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.dossier-metric-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* Primary Action Buttons */
+.dossier-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.dossier-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(28, 25, 20, 0.15);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dossier-action-btn:hover {
+  background: #f4f1ea;
+  border-color: rgba(28, 25, 20, 0.3);
+  transform: translateY(-1px);
+}
+
+.dossier-action-btn--primary {
+  background: #1f1d1a;
+  color: #faf8f3;
+  border-color: #1f1d1a;
+}
+
+.dossier-action-btn--primary:hover {
+  background: #33302b;
+  border-color: #33302b;
+}
+
+/* Section Labels inside Dossier */
+.dossier-section-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+
+/* Research Highlights */
+.dossier-highlights {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #2f2c28;
+}
+
+.dossier-abstract {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.68;
+  color: #35322d;
+  text-align: justify;
+}
+
+.dossier-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dossier-keyword-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3f0e9;
+  border: 1px solid rgba(28, 25, 20, 0.08);
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+/* Citation Formatter Box (BibTeX / APA / GB/T 7714) */
+.citation-box {
+  background: #f5f3ee;
+  border: 1px solid rgba(28, 25, 20, 0.10);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.citation-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(28, 25, 20, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.citation-tab-group {
+  display: flex;
+  gap: 4px;
+}
+
+.citation-tab {
+  padding: 4px 9px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.citation-tab.is-active {
+  background: #1f1d1a;
+  color: #faf8f3;
+}
+
+.citation-copy-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(28, 25, 20, 0.16);
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.citation-copy-btn:hover {
+  background: #ece8df;
+}
+
+.citation-code {
+  margin: 0;
+  padding: 12px 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: #272420;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+/* DOI QR Strip inside Dossier */
+.dossier-doi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #f6f4ef;
+  border: 1px solid rgba(28, 25, 20, 0.08);
+  border-radius: 6px;
+}
+
+.dossier-doi-qr {
+  width: 62px;
+  height: 62px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 20, 0.10);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dossier-doi-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dossier-doi-text {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  word-break: break-all;
+}
+
+@media (max-width: 980px) {
+  .reader-shell {
+    flex-direction: column;
+  }
+
+  .reader-dossier {
+    width: 100%;
+    flex: 0 0 42vh;
+    border-left: none;
+    border-top: 1px solid rgba(28, 25, 20, 0.12);
+    transform: translateY(24px);
+  }
+
+  .reader-shell.is-focus-read .reader-dossier {
+    width: 100%;
+    height: 0;
+    flex-basis: 0;
+  }
+
+  .reader-thumbs {
+    display: none;
+  }
+}
+
+
+/* --- controls.css --- */
+/* ==========================================================================
+   Layer 6: Minimal Frosted Glass Floating Capsule & Paper Manager Modal
+   ========================================================================== */
+
+.floating-dock-anchor {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: var(--z-controls);
+  max-width: calc(100vw - 28px);
+  transition: transform 0.42s var(--ease-flip-in), opacity 0.35s ease;
+}
+
+body.is-reader-open .floating-dock-anchor {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(18px);
+}
+
+.floating-capsule {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: opacity 0.3s ease, transform 0.35s var(--ease-flip-in);
+}
+
+body.is-clean-mode .floating-capsule {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(22px) scale(0.96);
+}
+
+/* Tiny Corner Restore Button in Pure Exhibition Photography Mode */
+.clean-mode-restore {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: var(--z-controls);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-flip-in);
+}
+
+body.is-clean-mode .clean-mode-restore {
+  opacity: 0.88;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+body.is-clean-mode .clean-mode-restore:hover {
+  opacity: 1;
+}
+
+.dock-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dock-search-icon {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.dock-search-input {
+  width: 148px;
+  height: 30px;
+  padding: 0 10px 0 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 26, 0.12);
+  background: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  color: var(--ink-primary);
+  outline: none;
+  transition: width 0.28s var(--ease-flip-in), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dock-search-input:focus {
+  width: 186px;
+  border-color: var(--accent-bronze);
+  background: #ffffff;
+}
+
+.dock-select {
+  height: 30px;
+  max-width: 126px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 26, 0.12);
+  background: rgba(255, 255, 255, 0.56);
+  font-size: 11.5px;
+  color: var(--ink-primary);
+  outline: none;
+  cursor: pointer;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(35, 31, 26, 0.12);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.dock-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 3px;
+}
+
+.dock-zoom-slider {
+  width: 68px;
+  accent-color: var(--accent-bronze);
+  cursor: pointer;
+}
+
+.dock-zoom-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  min-width: 32px;
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 11.8px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-btn:hover {
+  background: var(--glass-hover);
+}
+
+.dock-btn.is-active {
+  background: var(--accent-bronze-soft);
+  border-color: rgba(142, 90, 59, 0.28);
+  color: var(--accent-bronze);
+}
+
+.dock-btn--accent {
+  background: #1f1d1a;
+  color: #faf8f3;
+}
+
+.dock-btn--accent:hover {
+  background: #35322d;
+}
+
+/* Global Drag-and-Drop Overlay for .pdf / .json */
+.wall-drop-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 650;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 18, 0.62);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.wall-drop-curtain.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wall-drop-card {
+  padding: 36px 48px;
+  border-radius: 12px;
+  border: 2px dashed rgba(250, 246, 238, 0.68);
+  background: rgba(34, 31, 27, 0.85);
+  color: #faf7f0;
+  text-align: center;
+}
+
+.wall-drop-card h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.wall-drop-card p {
+  font-size: 13.5px;
+  color: rgba(250, 247, 240, 0.78);
+  margin: 0;
+}
+
+/* ==========================================================================
+   Paper Manager & Local JSON/PDF Workflow Modal
+   ========================================================================== */
+.manager-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 18, 16, 0.64);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.manager-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.manager-dialog {
+  width: min(920px, 100%);
+  max-height: 88vh;
+  background: #fdfcf9;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 25, 20, 0.14);
+  box-shadow: 0 28px 70px rgba(10, 8, 6, 0.42);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.3s var(--ease-flip-in);
+}
+
+.manager-backdrop.is-open .manager-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(28, 25, 20, 0.09);
+  background: #f6f4ef;
+}
+
+.manager-header h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 0;
+}
+
+.manager-body {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.manager-sidebar {
+  border-right: 1px solid rgba(28, 25, 20, 0.09);
+  padding: 16px;
+  overflow-y: auto;
+  background: #faf8f4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manager-dropzone {
+  padding: 16px 14px;
+  border: 1.5px dashed rgba(35, 31, 26, 0.24);
+  border-radius: 7px;
+  background: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.manager-dropzone:hover,
+.manager-dropzone.is-dragover {
+  border-color: var(--accent-bronze);
+  background: rgba(142, 90, 59, 0.04);
+}
+
+.manager-dropzone strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.manager-dropzone span {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.manager-paper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.manager-paper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(28, 25, 20, 0.09);
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.manager-paper-row:hover {
+  border-color: rgba(28, 25, 20, 0.24);
+}
+
+.manager-paper-row.is-selected {
+  border-color: var(--accent-bronze);
+  background: rgba(142, 90, 59, 0.06);
+}
+
+.manager-paper-row-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.manager-paper-row-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manager-paper-row-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.manager-paper-row-actions {
+  display: flex;
+  gap: 3px;
+}
+
+.manager-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(28, 25, 20, 0.12);
+  background: #faf8f4;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+
+.manager-mini-btn:hover {
+  background: #ece8df;
+}
+
+.manager-form-pane {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+}
+
+.manager-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(28, 25, 20, 0.16);
+  background: #ffffff;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--accent-bronze);
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.5;
+}
+
+.manager-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px;
+  border-top: 1px solid rgba(28, 25, 20, 0.09);
+  background: #f6f4ef;
+}
+
+.manager-footer-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(28, 25, 20, 0.16);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ui-btn:hover {
+  background: #f1ede5;
+}
+
+.ui-btn--primary {
+  background: #1f1d1a;
+  color: #faf8f3;
+  border-color: #1f1d1a;
+}
+
+.ui-btn--primary:hover {
+  background: #36332d;
+}
+
+.ui-btn--danger {
+  color: #9f3629;
+  border-color: rgba(159, 54, 41, 0.28);
+}
+
+.ui-btn--danger:hover {
+  background: rgba(159, 54, 41, 0.08);
+}
+
+/* Toast Notification */
+.gallery-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: var(--z-toast);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(24, 22, 20, 0.90);
+  color: #faf8f3;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s var(--ease-flip-in);
+}
+
+.gallery-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 1140px) {
+  .floating-capsule {
+    flex-wrap: wrap;
+    border-radius: 18px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .manager-body {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-sidebar {
+    border-right: none;
+    border-bottom: 1px solid rgba(28, 25, 20, 0.09);
+    max-height: 220px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Layer 1: Unified Overhead 75-deg Track Spotlight Lighting Field -->
+  <div class="lighting-overlay" aria-hidden="true"></div>
+
+  <!-- Layer 0..5: Physical Exhibition Space -->
+  <main id="gallery-viewport" class="gallery-viewport" aria-label="论文实体展厅墙">
+    <div id="gallery-canvas" class="gallery-canvas">
+      <!-- Layer 0b: Left Structural Fair-Faced Concrete Column (Shimizu Concrete) -->
+      <aside class="concrete-column" aria-hidden="true"></aside>
+
+      <!-- Subtle Architectural Wall Title Inscription -->
+      <header class="wall-curatorial-header">
+        <div class="curatorial-title-block">
+          <p id="curatorial-kicker" class="curatorial-kicker">Exhibition Wall · Research Archive</p>
+          <h1 id="curatorial-title" class="curatorial-title">Published Research Archive</h1>
+        </div>
+        <div class="curatorial-meta">
+          <span class="curatorial-stat-pill">
+            <span class="curatorial-stat-dot" aria-hidden="true"></span>
+            <span id="stat-count">1 / 1 WORKS</span>
+          </span>
+          <span class="curatorial-stat-pill" id="stat-rails">1 RAIL</span>
+        </div>
+      </header>
+
+      <!-- Layers 2–5: Horizontal Stainless Steel Rails, Clips, A4 Papers, Badges & Museum Plaques -->
+      <div id="exhibition-rails" class="exhibition-rails"></div>
+    </div>
+  </main>
+
+  <!-- Layer 6: Minimal Frosted Glass Floating Control Capsule -->
+  <nav class="floating-dock-anchor" aria-label="展厅控制栏">
+    <div class="floating-capsule">
+      <div class="dock-search-wrap">
+        <svg class="dock-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7.5" />
+          <path d="M20 20L16.4 16.4" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          class="dock-search-input"
+          type="search"
+          placeholder="检索标题 / 作者 / 期刊…"
+          aria-label="关键词检索论文"
+        />
+      </div>
+
+      <select id="filter-year" class="dock-select" aria-label="按年份筛选">
+        <option value="all">全部年份</option>
+      </select>
+
+      <select id="filter-partition" class="dock-select" aria-label="按期刊或分区筛选">
+        <option value="all">全部期刊 / 分区</option>
+      </select>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <div class="dock-zoom-group" title="缩放展墙视距（60% 全景俯瞰 ~ 140% 凑近细看）">
+        <input
+          id="zoom-slider"
+          class="dock-zoom-slider"
+          type="range"
+          min="60"
+          max="140"
+          step="5"
+          value="100"
+          aria-label="展墙缩放比例"
+        />
+        <span id="zoom-readout" class="dock-zoom-value">100%</span>
+      </div>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="toggle-grouping" type="button" class="dock-btn" title="切换连续瀑布导轨 / 按年份分轨">
+        连续导轨
+      </button>
+      <button id="toggle-panoramic" type="button" class="dock-btn" title="全景横向展墙拖拽漫游">
+        全景漫游
+      </button>
+      <button id="toggle-lighting" type="button" class="dock-btn" title="切换顶部射灯色温氛围">
+        暖光美术馆
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="open-manager" type="button" class="dock-btn dock-btn--accent">
+        管理 / 导入
+      </button>
+      <button id="toggle-clean-mode" type="button" class="dock-btn" title="折叠控制栏进入纯净展厅摄影模式">
+        纯净模式
+      </button>
+    </div>
+  </nav>
+
+  <!-- Pure Photography Mode Restore Pill -->
+  <button id="restore-clean-mode" type="button" class="clean-mode-restore">
+    退出纯净模式
+  </button>
+
+  <!-- Global Drag & Drop Curtain -->
+  <div id="wall-drop-curtain" class="wall-drop-curtain" aria-hidden="true">
+    <div class="wall-drop-card">
+      <h3>松手即可挂上展墙</h3>
+      <p>支持直接拖入正式版 .pdf（自动高精渲染首页并支持全文阅读）或 .json 展墙配置文件</p>
+    </div>
+  </div>
+
+  <!-- Silky FLIP Take-Down & Interactive Multi-Page PDF Reader Modal -->
+  <section
+    id="reader-overlay"
+    class="reader-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="论文精读视图"
+  >
+    <div id="reader-shell" class="reader-shell">
+      <!-- Left Reading Desk -->
+      <div id="reader-stage" class="reader-stage">
+        <div class="reader-toolbar">
+          <div class="reader-toolbar-group">
+            <button id="reader-toolbar-close" type="button" class="reader-btn" title="放回展墙 (Esc)">
+              ← 放回展墙
+            </button>
+            <span class="reader-divider" aria-hidden="true"></span>
+            <button id="reader-toggle-thumbs" type="button" class="reader-btn" title="切换页面缩略图导航">
+              缩略图
+            </button>
+            <button id="reader-mode-scroll" type="button" class="reader-btn is-active" title="连续纸页滚动阅读">
+              连续阅读
+            </button>
+            <button id="reader-mode-single" type="button" class="reader-btn" title="逐页丝滑翻页阅读">
+              单页翻阅
+            </button>
+          </div>
+
+          <div class="reader-toolbar-group">
+            <button id="reader-prev-page" type="button" class="reader-btn reader-btn--icon" title="上一页 (←)">‹</button>
+            <span class="reader-page-indicator">
+              <input id="reader-page-input" class="reader-page-input" type="text" inputmode="numeric" value="1" aria-label="当前页码" />
+              <span id="reader-page-total">/ 1</span>
+            </span>
+            <button id="reader-next-page" type="button" class="reader-btn reader-btn--icon" title="下一页 (→)">›</button>
+          </div>
+
+          <div class="reader-toolbar-group">
+            <button id="reader-zoom-out" type="button" class="reader-btn reader-btn--icon" title="缩小 (-)">−</button>
+            <button id="reader-zoom-reset" type="button" class="reader-btn" title="重置适配宽度 (0)">
+              <span id="reader-zoom-readout" class="reader-zoom-readout">100%</span>
+            </button>
+            <button id="reader-zoom-in" type="button" class="reader-btn reader-btn--icon" title="放大 (+)">+</button>
+            <span class="reader-divider" aria-hidden="true"></span>
+            <button id="reader-toggle-loupe" type="button" class="reader-btn" title="高清细节放大镜 (L)">
+              放大镜
+            </button>
+            <button id="reader-toggle-focus" type="button" class="reader-btn" title="收起侧栏进入沉浸阅读 (F)">
+              沉浸阅读
+            </button>
+          </div>
+        </div>
+
+        <div class="reader-body">
+          <aside id="reader-thumbs" class="reader-thumbs is-collapsed" aria-label="PDF 页面缩略图"></aside>
+          <div id="reader-pages-viewport" class="reader-pages-viewport" tabindex="0"></div>
+
+          <button id="reader-side-prev" type="button" class="reader-side-nav reader-side-nav--prev" aria-label="上一页">‹</button>
+          <button id="reader-side-next" type="button" class="reader-side-nav reader-side-nav--next" aria-label="下一页">›</button>
+        </div>
+      </div>
+
+      <!-- Right Minimalist White Archival Academic Dossier -->
+      <aside class="reader-dossier" aria-label="论文学术档案">
+        <div class="dossier-header">
+          <div id="dossier-venue" class="dossier-venue-chip"></div>
+          <button id="dossier-close-btn" type="button" class="dossier-close-btn" title="关闭并挂回钢丝 (Esc)">
+            挂回展墙 ✕
+          </button>
+        </div>
+
+        <div class="dossier-scroll">
+          <h2 id="dossier-title" class="dossier-title"></h2>
+          <div id="dossier-authors" class="dossier-authors"></div>
+          <p id="dossier-affiliation" class="dossier-affiliation"></p>
+
+          <div id="dossier-metrics" class="dossier-metrics"></div>
+
+          <div class="dossier-actions">
+            <a id="dossier-doi-link" class="dossier-action-btn dossier-action-btn--primary" href="#" target="_blank" rel="noopener noreferrer">
+              打开 DOI 原文 ↗
+            </a>
+            <a id="dossier-pdf-download" class="dossier-action-btn" href="#" download>
+              下载本地 PDF ↓
+            </a>
+          </div>
+
+          <div id="dossier-highlights-wrap">
+            <h3 class="dossier-section-title">Key Highlights</h3>
+            <ul id="dossier-highlights" class="dossier-highlights"></ul>
+          </div>
+
+          <div>
+            <h3 class="dossier-section-title">Abstract</h3>
+            <p id="dossier-abstract" class="dossier-abstract"></p>
+          </div>
+
+          <div id="dossier-keywords-wrap">
+            <h3 class="dossier-section-title">Keywords</h3>
+            <div id="dossier-keywords" class="dossier-keywords"></div>
+          </div>
+
+          <div>
+            <h3 class="dossier-section-title">Citation</h3>
+            <div class="citation-box">
+              <div class="citation-tabs">
+                <div class="citation-tab-group">
+                  <button type="button" class="citation-tab is-active" data-cite-style="bibtex">BibTeX</button>
+                  <button type="button" class="citation-tab" data-cite-style="apa">APA</button>
+                  <button type="button" class="citation-tab" data-cite-style="gbt">GB/T 7714</button>
+                </div>
+                <button id="citation-copy-btn" type="button" class="citation-copy-btn">复制引用</button>
+              </div>
+              <pre id="citation-code" class="citation-code"></pre>
+            </div>
+          </div>
+
+          <div id="dossier-doi-card" class="dossier-doi-card">
+            <div id="dossier-doi-qr" class="dossier-doi-qr"></div>
+            <div>
+              <div class="dossier-metric-label">Scannable DOI Archive</div>
+              <div id="dossier-doi-text" class="dossier-doi-text"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Interactive High-Res Magnifier Loupe -->
+    <div id="reader-loupe" class="reader-loupe" aria-hidden="true">
+      <canvas id="reader-loupe-canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Paper Manager & Local JSON/PDF Workflow Modal -->
+  <div id="manager-backdrop" class="manager-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="论文展墙管理">
+    <div class="manager-dialog">
+      <div class="manager-header">
+        <h2>展墙论文管理与本地工作流</h2>
+        <button id="manager-close-btn" type="button" class="dossier-close-btn">关闭 ✕</button>
+      </div>
+
+      <div class="manager-body">
+        <div class="manager-sidebar">
+          <div id="manager-pdf-dropzone" class="manager-dropzone">
+            <strong>拖入 PDF / JSON 文件</strong>
+            <span>PDF 将在本地自动 2x 渲染首页并缓存全文</span>
+          </div>
+          <input id="manager-pdf-input" type="file" accept=".pdf,application/pdf" hidden />
+          <input id="manager-json-input" type="file" accept=".json,application/json" hidden />
+
+          <button id="manager-new-paper" type="button" class="ui-btn ui-btn--primary">+ 新增空白论文</button>
+          <div id="manager-paper-list" class="manager-paper-list"></div>
+        </div>
+
+        <div class="manager-form-pane">
+          <p id="manager-pdf-status" style="margin:0 0 14px; font-size:12px; color:var(--accent-bronze); font-family:var(--font-mono);"></p>
+          <form id="manager-paper-form" class="manager-form-grid">
+            <div class="form-field form-field--full">
+              <label for="f-title">论文标题 Title</label>
+              <input id="f-title" name="title" type="text" required />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-authors">作者列表（逗号分隔，* 标通讯）</label>
+              <input id="f-authors" name="authors" type="text" placeholder="Xinsen Wang, Buyin Aoqier*" />
+            </div>
+            <div class="form-field">
+              <label for="f-journal">期刊全称 Journal</label>
+              <input id="f-journal" name="journal" type="text" />
+            </div>
+            <div class="form-field">
+              <label for="f-publisher">出版商 Publisher</label>
+              <input id="f-publisher" name="publisher" type="text" placeholder="Elsevier / Nature / IEEE..." />
+            </div>
+            <div class="form-field">
+              <label for="f-year">发表年份 Year</label>
+              <input id="f-year" name="year" type="number" min="1980" max="2099" />
+            </div>
+            <div class="form-field">
+              <label for="f-volume">卷期页码 Volume</label>
+              <input id="f-volume" name="volume" type="text" placeholder="Vol. 32, 113363" />
+            </div>
+            <div class="form-field">
+              <label for="f-partition">分区指标 Partition</label>
+              <input id="f-partition" name="partition" type="text" placeholder="CAS Q2 / JCR Q1" />
+            </div>
+            <div class="form-field">
+              <label for="f-if">影响因子 IF</label>
+              <input id="f-if" name="impactFactor" type="text" placeholder="6.0" />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-doi">DOI（自动生成展签二维码）</label>
+              <input id="f-doi" name="doi" type="text" placeholder="10.1016/j.rineng.2026.113363" />
+            </div>
+            <div class="form-field">
+              <label for="f-badge">和纸角标文字</label>
+              <input id="f-badge" name="badgeText" type="text" placeholder="JCR Q1 / Top / Cover" />
+            </div>
+            <div class="form-field">
+              <label for="f-badge-tone">角标莫兰迪色调</label>
+              <select id="f-badge-tone" name="badgeTone">
+                <option value="terracotta">砖红 Terracotta</option>
+                <option value="ochre">赭黄 Ochre</option>
+                <option value="slate">灰蓝 Slate</option>
+                <option value="sage">鼠尾草绿 Sage</option>
+                <option value="plum">烟梅紫 Plum</option>
+                <option value="charcoal">炭墨 Charcoal</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-keywords">关键词（逗号分隔）</label>
+              <input id="f-keywords" name="keywords" type="text" />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-abstract">摘要 Abstract</label>
+              <textarea id="f-abstract" name="abstract"></textarea>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="manager-footer">
+        <div class="manager-footer-group">
+          <button id="manager-import-json" type="button" class="ui-btn">导入 JSON</button>
+          <button id="manager-export-json" type="button" class="ui-btn">导出 papers.json</button>
+          <button id="manager-reset-json" type="button" class="ui-btn">重置默认</button>
+        </div>
+        <div class="manager-footer-group">
+          <button id="manager-delete-paper" type="button" class="ui-btn ui-btn--danger">删除该篇</button>
+          <button type="submit" form="manager-paper-form" class="ui-btn ui-btn--primary">保存并挂上展墙</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="gallery-toast" class="gallery-toast" role="status" aria-live="polite"></div>
+
+  <!-- Vendored Offline Libraries + Synced Catalog Mirror + Consolidated Engine -->
+  <script src="./assets/vendor/pdfjs/pdf.min.js"></script>
+  <script src="./assets/vendor/qrcode.min.js"></script>
+  <script src="./assets/data/papers-bundle.js"></script>
+  <script>
+// --- publisher-icons.js ---
+/**
+ * Minimalist archival publisher SVG emblems (monochrome/duotone museum plaque grade).
+ * Also exported as standalone files under assets/icons/*.svg for direct asset reuse.
+ */
+(function (ns) {
+  "use strict";
+
+  const PUBLISHER_SVGS = {
+    elsevier: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 19V9.5M12 9.5C12 6.8 9.2 5.4 6.6 6.2M12 9.5C12 6.8 14.8 5.4 17.4 6.2M12 12.6C9.9 11.4 8.2 11.4 6.6 12.2M12 12.6C14.1 11.4 15.8 11.4 17.4 12.2" stroke="#c85a23" stroke-width="1.55" stroke-linecap="round"/>
+      <circle cx="12" cy="6.2" r="1.25" fill="#c85a23"/>
+    </svg>`,
+
+    nature: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="2.5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.4"/>
+      <text x="12" y="16.8" text-anchor="middle" font-family="Georgia, serif" font-size="14.5" font-weight="700" fill="currentColor">n</text>
+      <circle cx="17.2" cy="7.2" r="1.5" fill="#b43c2c"/>
+    </svg>`,
+
+    springer: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M8.5 18.2H16.2L15.4 14.4C15.1 12.6 16.5 11.2 16.8 9.2C17 7.6 15.6 6.1 13.7 5.8L12.6 4.7L11.6 6.1C9.7 6.8 8.4 8.5 8.2 10.6L10.8 10.1L9.6 12.8L8.5 18.2Z" stroke="#2c5c85" stroke-width="1.45" stroke-linejoin="round"/>
+    </svg>`,
+
+    ieee: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.4L21.6 12L12 21.6L2.4 12L12 2.4Z" stroke="#1e5688" stroke-width="1.55" stroke-linejoin="round"/>
+      <path d="M12 6.8V17.2M8.2 10.6L12 6.8L15.8 10.6M8.2 13.4L12 17.2L15.8 13.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+
+    mdpi: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="4.2" width="19.2" height="15.6" rx="2.4" stroke="currentColor" stroke-width="1.45"/>
+      <path d="M6.2 15.4V8.8L9.6 13.1L13 8.8V15.4M15.8 15.4V8.8H17.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="17.8" cy="14.6" r="1.2" fill="#8e5a3b"/>
+    </svg>`,
+
+    taylor: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.4" stroke="currentColor" stroke-width="1.45"/>
+      <path d="M7.5 8.5H16.5M12 8.5V16.8M10 13.2H15.2" stroke="#3c5f72" stroke-width="1.55" stroke-linecap="round"/>
+    </svg>`,
+
+    wiley: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2.5" stroke="currentColor" stroke-width="1.45"/>
+      <path d="M6.2 8.2L8.7 16.2L12 10.2L15.3 16.2L17.8 8.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+
+    science: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2.5" stroke="#a63c2e" stroke-width="1.45"/>
+      <text x="12" y="16.7" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#a63c2e">S</text>
+    </svg>`,
+
+    arxiv: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2.5" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M7 7L17 17M17 7L7 17" stroke="#9e3529" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>`,
+
+    generic: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 3.5H14.5L18.5 7.5V20.5H6V3.5Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+      <path d="M14.2 3.8V7.8H18.2M8.8 11.4H15.4M8.8 14.6H15.4M8.8 17.6H12.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+    </svg>`,
+  };
+
+  function resolvePublisherKey(publisher, journal) {
+    const hay = `${publisher || ""} ${journal || ""}`.toLowerCase();
+    if (hay.includes("elsevier") || hay.includes("sciencedirect") || hay.includes("results in engineering") || hay.includes("applied energy") || hay.includes("building and environment")) {
+      return "elsevier";
+    }
+    if (hay.includes("nature") || hay.includes("communications") || hay.includes("scientific reports")) {
+      return "nature";
+    }
+    if (hay.includes("springer") || hay.includes("bmc")) {
+      return "springer";
+    }
+    if (hay.includes("ieee")) {
+      return "ieee";
+    }
+    if (hay.includes("mdpi") || hay.includes("energies") || hay.includes("sustainability") || hay.includes("buildings")) {
+      return "mdpi";
+    }
+    if (hay.includes("taylor") || hay.includes("francis") || hay.includes("routledge")) {
+      return "taylor";
+    }
+    if (hay.includes("wiley")) {
+      return "wiley";
+    }
+    if (hay.includes("science") || hay.includes("aaas")) {
+      return "science";
+    }
+    if (hay.includes("arxiv")) {
+      return "arxiv";
+    }
+    return "generic";
+  }
+
+  function getPublisherSvg(publisher, journal) {
+    return PUBLISHER_SVGS[resolvePublisherKey(publisher, journal)] || PUBLISHER_SVGS.generic;
+  }
+
+  /**
+   * Generate a crisp real scannable SVG QR code for any DOI or URL using vendored qrcode-generator.
+   */
+  function generateQrSvg(text, cellColor) {
+    const payload = (text || "").trim();
+    if (!payload) {
+      return "";
+    }
+    const url = payload.startsWith("http://") || payload.startsWith("https://")
+      ? payload
+      : `https://doi.org/${payload.replace(/^doi:\s*/i, "")}`;
+
+    if (typeof window.qrcode === "function") {
+      try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 1;
+        const size = count + quiet * 2;
+        const rects = [];
+        for (let r = 0; r < count; r += 1) {
+          for (let c = 0; c < count; c += 1) {
+            if (qr.isDark(r, c)) {
+              rects.push(`M${c + quiet},${r + quiet}h1v1h-1z`);
+            }
+          }
+        }
+        return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="DOI QR Code">
+          <rect width="${size}" height="${size}" fill="#ffffff"/>
+          <path d="${rects.join("")}" fill="${cellColor || "#1c1b19"}"/>
+        </svg>`;
+      } catch (_err) {
+        // Fallback below if input exceeds QR capacity
+      }
+    }
+    return `<svg viewBox="0 0 21 21" aria-hidden="true"><rect width="21" height="21" fill="#fff"/><rect x="2" y="2" width="5" height="5" fill="#1c1b19"/><rect x="14" y="2" width="5" height="5" fill="#1c1b19"/><rect x="2" y="14" width="5" height="5" fill="#1c1b19"/></svg>`;
+  }
+
+  ns.Icons = {
+    PUBLISHER_SVGS,
+    resolvePublisherKey,
+    getPublisherSvg,
+    generateQrSvg,
+  };
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- data.js ---
+/**
+ * Data store, IndexedDB PDF blob vault, localStorage persistence,
+ * JSON import/export, and academic citation formatters (BibTeX / APA / GB/T 7714).
+ */
+(function (ns) {
+  "use strict";
+
+  const STORAGE_KEY = "paper_wall_gallery_v1";
+  const IDB_NAME = "PaperWallPdfVault";
+  const IDB_STORE = "pdfs";
+
+  /**
+   * Built-in default catalog mirrored from papers.json so opening index.html
+   * even via file:// works immediately without blank state.
+   */
+  const DEFAULT_CATALOG = {
+    galleryTitle: "Published Research Archive",
+    gallerySubtitle: "Exhibition Wall · Architectural & Urban Energy Systems",
+    owner: "Xinsen Wang",
+    lightingMode: "gallery-warm",
+    layoutMode: "continuous",
+    papers: [
+      {
+        id: "paper-2026-01",
+        title: "Occlusion-aware machine learning for climate-adaptive BIPV facade yield prediction",
+        authors: [
+          "Xinsen Wang",
+          "Buyin Aoqier*",
+          "Yunlei Liu",
+          "Guo Li",
+          "Guoqiang Xu",
+        ],
+        affiliation:
+          "School of Architecture, Inner Mongolia University of Technology, Hohhot, 010051, China",
+        journal: "Results in Engineering",
+        publisher: "Elsevier",
+        year: 2026,
+        volume: "Vol. 32, 113363",
+        pages: "19 pp.",
+        partition: "CAS Q2 / JCR Q1",
+        impactFactor: "6.0",
+        badges: [{ text: "JCR Q1", tone: "terracotta", position: "top-right" }],
+        doi: "10.1016/j.rineng.2026.113363",
+        pdfUrl: "./pdfs/2026_bipv.pdf",
+        firstPageImg: "./covers/2026_bipv_p1.webp",
+        tiltDeg: -0.35,
+        keywords: [
+          "Building-integrated photovoltaics",
+          "Facade photovoltaics",
+          "Annual electricity yield prediction",
+          "Floor-dependent shading",
+          "Cross-city transfer",
+          "Explainable machine learning",
+        ],
+        highlights: [
+          "12,080 simulated and converted facade BIPV records spanning 41 countries, 62 cities, and four Köppen climate groups.",
+          "ExtraTrees achieves 7.10% MAPE in five-fold city-grouped transfer (95% CI: 6.14%–8.28%) and 7.28% against Hohhot field measurements.",
+          "Cold-start batch evaluation for 1,000 design alternatives runs 4.92–5.21× faster than the physical reference workflow.",
+        ],
+        abstract:
+          "Low-carbon building retrofits require high-value photovoltaic facades to be identified at the design stage, but climatic differences and floor-dependent shading pose challenges for annual yield prediction and cross-city application. This study develops a building-integrated photovoltaics (BIPV) facade assessment framework that combines climate resources, module characteristics and explicit obstruction geometry. Using 12,080 simulated and converted records covering 41 countries and 62 cities, it compares nine regression models and conducts grouped transfer assessments, paired ablation experiments and feature-attribution analyses. ExtraTrees achieved a mean absolute percentage error (MAPE) of 9.57% in the original city-grouped holdout experiment and 7.10% in the added five-fold city-grouped evaluation (95% city-cluster interval: 6.14%–8.28%), with transfer performance varying across cities and climatic conditions. MAPE was 10.38% for the annual comparison against the pvlib reference in Hohhot and 7.28% for the comparison of the original short-term April–May series against field measurements. End-to-end timing showed that cold-start computation for 1000 alternatives, including feature preparation and model loading, was 4.92–5.21 times faster than the physical reference workflow.",
+        bibtex:
+          "@article{wang2026occlusion,\n  title     = {Occlusion-aware machine learning for climate-adaptive {BIPV} facade yield prediction},\n  author    = {Wang, Xinsen and Aoqier, Buyin and Liu, Yunlei and Li, Guo and Xu, Guoqiang},\n  journal   = {Results in Engineering},\n  volume    = {32},\n  pages     = {113363},\n  year      = {2026},\n  publisher = {Elsevier},\n  doi       = {10.1016/j.rineng.2026.113363}\n}",
+      },
+    ],
+  };
+
+  /* ---------------- Deterministic Pseudo-Random Helpers ---------------- */
+
+  function hashString(str) {
+    let h = 2166136261;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967295;
+  }
+
+  function getDeterministicTilt(paper) {
+    if (typeof paper.tiltDeg === "number" && Number.isFinite(paper.tiltDeg)) {
+      return Math.max(-0.55, Math.min(0.55, paper.tiltDeg));
+    }
+    const r = hashString(paper.id || paper.title || "paper");
+    return Number(((r - 0.5) * 1.06).toFixed(2));
+  }
+
+  function getClipSkew(paper, side) {
+    const r = hashString(`${paper.id || paper.title}:${side}`);
+    return Number(((r - 0.5) * 2.9).toFixed(2)); // -1.45deg .. +1.45deg
+  }
+
+  /* ---------------- IndexedDB Binary PDF Vault ---------------- */
+
+  function openPdfDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = window.indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function savePdfBytes(id, arrayBuffer) {
+    try {
+      const db = await openPdfDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(arrayBuffer, id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  async function loadPdfBytes(id) {
+    try {
+      const db = await openPdfDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  async function deletePdfBytes(id) {
+    try {
+      const db = await openPdfDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  /* ---------------- Catalog Load / Save / Normalize ---------------- */
+
+  function normalizePaper(raw, index) {
+    const authors = Array.isArray(raw.authors)
+      ? raw.authors.map((a) => String(a).trim()).filter(Boolean)
+      : String(raw.authors || "")
+          .split(/[,;，；]/)
+          .map((a) => a.trim())
+          .filter(Boolean);
+
+    const badges = Array.isArray(raw.badges)
+      ? raw.badges
+          .filter((b) => b && b.text)
+          .map((b) => ({
+            text: String(b.text).trim(),
+            tone: b.tone || "terracotta",
+            position: b.position || "top-right",
+          }))
+      : [];
+
+    const keywords = Array.isArray(raw.keywords)
+      ? raw.keywords.map((k) => String(k).trim()).filter(Boolean)
+      : String(raw.keywords || "")
+          .split(/[,;，；]/)
+          .map((k) => k.trim())
+          .filter(Boolean);
+
+    const highlights = Array.isArray(raw.highlights)
+      ? raw.highlights.map((h) => String(h).trim()).filter(Boolean)
+      : [];
+
+    const id = raw.id || `paper-${raw.year || new Date().getFullYear()}-${String((index || 0) + 1).padStart(2, "0")}`;
+    return {
+      id,
+      title: String(raw.title || "Untitled Manuscript").trim(),
+      authors: authors.length ? authors : ["Unknown Author"],
+      affiliation: String(raw.affiliation || "").trim(),
+      journal: String(raw.journal || "Preprint / Working Paper").trim(),
+      publisher: String(raw.publisher || "").trim(),
+      year: Number(raw.year) || new Date().getFullYear(),
+      volume: String(raw.volume || "").trim(),
+      pages: String(raw.pages || "").trim(),
+      partition: String(raw.partition || "").trim(),
+      impactFactor: String(raw.impactFactor || "").trim(),
+      badges,
+      doi: String(raw.doi || "").trim(),
+      pdfUrl: String(raw.pdfUrl || "").trim(),
+      hasLocalPdfBlob: Boolean(raw.hasLocalPdfBlob),
+      firstPageImg: String(raw.firstPageImg || "").trim(),
+      tiltDeg: typeof raw.tiltDeg === "number" ? raw.tiltDeg : undefined,
+      keywords,
+      highlights,
+      abstract: String(raw.abstract || "").trim(),
+      bibtex: String(raw.bibtex || "").trim(),
+    };
+  }
+
+  function normalizeCatalog(raw) {
+    const base = raw && typeof raw === "object" ? raw : {};
+    const papers = Array.isArray(base.papers)
+      ? base.papers.map((p, idx) => normalizePaper(p, idx))
+      : DEFAULT_CATALOG.papers.map((p, idx) => normalizePaper(p, idx));
+    return {
+      galleryTitle: String(base.galleryTitle || DEFAULT_CATALOG.galleryTitle),
+      gallerySubtitle: String(base.gallerySubtitle || DEFAULT_CATALOG.gallerySubtitle),
+      owner: String(base.owner || DEFAULT_CATALOG.owner),
+      lightingMode: base.lightingMode === "daylight-museum" ? "daylight-museum" : "gallery-warm",
+      layoutMode: base.layoutMode === "year-grouped" ? "year-grouped" : "continuous",
+      papers,
+    };
+  }
+
+  async function fetchBaseJson() {
+    if (window.location && window.location.protocol === "file:") {
+      if (window.__PAPER_WALL_CATALOG__) {
+        return normalizeCatalog(window.__PAPER_WALL_CATALOG__);
+      }
+      return normalizeCatalog(DEFAULT_CATALOG);
+    }
+    try {
+      const resp = await fetch("./papers.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return normalizeCatalog(await resp.json());
+    } catch (_err) {
+      if (window.__PAPER_WALL_CATALOG__) {
+        return normalizeCatalog(window.__PAPER_WALL_CATALOG__);
+      }
+      return normalizeCatalog(DEFAULT_CATALOG);
+    }
+  }
+
+  async function loadCatalog() {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        return normalizeCatalog(JSON.parse(saved));
+      } catch (_err) {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+    return fetchBaseJson();
+  }
+
+  function saveCatalog(catalog) {
+    const clean = normalizeCatalog(catalog);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      return true;
+    } catch (_err) {
+      // If a huge dataURL cover exceeded localStorage quota, save without oversized dataURL
+      const trimmed = {
+        ...clean,
+        papers: clean.papers.map((p) =>
+          p.firstPageImg && p.firstPageImg.length > 450000
+            ? { ...p, firstPageImg: "" }
+            : p
+        ),
+      };
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+        return true;
+      } catch (_err2) {
+        return false;
+      }
+    }
+  }
+
+  function clearSavedCatalog() {
+    window.localStorage.removeItem(STORAGE_KEY);
+  }
+
+  function exportCatalogJson(catalog) {
+    const clean = normalizeCatalog(catalog);
+    const json = JSON.stringify(clean, null, 2);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "papers.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---------------- Academic Citation Formatters ---------------- */
+
+  function cleanAuthorName(raw) {
+    return String(raw || "").replace(/[*†‡#]+/g, "").trim();
+  }
+
+  function splitName(full) {
+    const cleaned = cleanAuthorName(full);
+    if (cleaned.includes(",")) {
+      const [last, first] = cleaned.split(",").map((s) => s.trim());
+      return { first: first || "", last: last || cleaned };
+    }
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return { first: "", last: cleaned };
+    return {
+      first: parts.slice(0, -1).join(" "),
+      last: parts[parts.length - 1],
+    };
+  }
+
+  function initials(firstName) {
+    return firstName
+      .split(/[\s-]+/)
+      .filter(Boolean)
+      .map((part) => `${part[0].toUpperCase()}.`)
+      .join(" ");
+  }
+
+  function formatBibtex(paper) {
+    if (paper.bibtex && paper.bibtex.trim().startsWith("@")) {
+      return paper.bibtex.trim();
+    }
+    const firstLast = splitName(paper.authors[0] || "author").last.toLowerCase().replace(/[^a-z0-9]/g, "") || "paper";
+    const firstWord = (paper.title || "study").toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/)[0] || "work";
+    const key = `${firstLast}${paper.year || ""}${firstWord}`;
+    const authorsBib = (paper.authors || [])
+      .map((a) => {
+        const { first, last } = splitName(a);
+        return first ? `${last}, ${first}` : last;
+      })
+      .join(" and ");
+
+    const lines = [
+      `@article{${key},`,
+      `  title     = {${paper.title}},`,
+      `  author    = {${authorsBib}},`,
+      `  journal   = {${paper.journal}},`,
+    ];
+    if (paper.volume) lines.push(`  volume    = {${paper.volume}},`);
+    lines.push(`  year      = {${paper.year}},`);
+    if (paper.publisher) lines.push(`  publisher = {${paper.publisher}},`);
+    if (paper.doi) lines.push(`  doi       = {${paper.doi}},`);
+    // remove trailing comma on last field
+    lines[lines.length - 1] = lines[lines.length - 1].replace(/,$/, "");
+    lines.push("}");
+    return lines.join("\n");
+  }
+
+  function formatAPA(paper) {
+    const formatted = (paper.authors || []).map((a) => {
+      const { first, last } = splitName(a);
+      return first ? `${last}, ${initials(first)}` : last;
+    });
+    let authorStr = formatted.join(", ");
+    if (formatted.length > 1) {
+      authorStr = `${formatted.slice(0, -1).join(", ")}, & ${formatted[formatted.length - 1]}`;
+    }
+    const vol = paper.volume ? `, ${paper.volume}` : "";
+    const doi = paper.doi ? ` https://doi.org/${paper.doi.replace(/^https?:\/\/doi\.org\//i, "")}` : "";
+    return `${authorStr} (${paper.year}). ${paper.title}. ${paper.journal}${vol}.${doi}`;
+  }
+
+  function formatGBT7714(paper) {
+    const list = (paper.authors || []).map((a) => {
+      const { first, last } = splitName(a);
+      const init = first
+        .split(/[\s-]+/)
+        .filter(Boolean)
+        .map((p) => p[0].toUpperCase())
+        .join(" ");
+      return init ? `${last.toUpperCase()} ${init}` : last.toUpperCase();
+    });
+    const authorsStr = list.length > 3 ? `${list.slice(0, 3).join(", ")}, et al` : list.join(", ");
+    const vol = paper.volume ? `, ${paper.volume}` : "";
+    const doi = paper.doi ? ` DOI:${paper.doi.replace(/^https?:\/\/doi\.org\//i, "")}.` : "";
+    return `${authorsStr}. ${paper.title}[J]. ${paper.journal}, ${paper.year}${vol}.${doi}`;
+  }
+
+  function formatCitation(paper, style) {
+    if (style === "apa") return formatAPA(paper);
+    if (style === "gbt") return formatGBT7714(paper);
+    return formatBibtex(paper);
+  }
+
+  ns.Data = {
+    DEFAULT_CATALOG,
+    loadCatalog,
+    fetchBaseJson,
+    saveCatalog,
+    clearSavedCatalog,
+    exportCatalogJson,
+    normalizeCatalog,
+    normalizePaper,
+    savePdfBytes,
+    loadPdfBytes,
+    deletePdfBytes,
+    getDeterministicTilt,
+    getClipSkew,
+    formatCitation,
+    cleanAuthorName,
+  };
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- pdf-engine.js ---
+/**
+ * PDF.js Engine Wrapper (Dual-Mode: Zero-Server file:// + Standard HTTP/GitHub Pages):
+ * - On http(s)://: streams ./pdfs/*.pdf via true Web Worker + offline CMaps
+ * - On file:// (direct double-click index.html): loads pdf.worker.min.js in-page via <script>
+ *   and lazy-loads ./pdfs/<name>.pdf.js base64 bundle on first click -> zero CORS, zero server!
+ * - Always supports user-dragged local PDFs via File.arrayBuffer() + IndexedDB persistence
+ */
+(function (ns) {
+  "use strict";
+
+  const CMAP_URL = "./assets/vendor/pdfjs/cmaps/";
+  const WORKER_URL = "./assets/vendor/pdfjs/pdf.worker.min.js";
+  const docCache = new Map();
+  const loadedScripts = new Map();
+
+  function isFileProtocol() {
+    return Boolean(window.location && window.location.protocol === "file:");
+  }
+
+  function loadScriptOnce(src) {
+    if (loadedScripts.has(src)) return loadedScripts.get(src);
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+      document.head.appendChild(script);
+    });
+    loadedScripts.set(src, promise);
+    return promise;
+  }
+
+  function base64ToUint8Array(b64) {
+    const binary = window.atob(b64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  async function ensurePdfJs() {
+    if (!window.pdfjsLib) {
+      throw new Error("PDF.js library not loaded");
+    }
+    if (isFileProtocol()) {
+      // Load worker script into window.pdfjsWorker so PDF.js runs cleanly on file:// without new Worker() CORS error
+      if (!window.pdfjsWorker) {
+        await loadScriptOnce(WORKER_URL);
+      }
+    } else if (window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+    }
+    return window.pdfjsLib;
+  }
+
+  async function loadFileProtocolPdfBytes(paper) {
+    const store = (window.__PAPER_WALL_PDF_BUNDLES__ = window.__PAPER_WALL_PDF_BUNDLES__ || {});
+    if (paper.id && store[paper.id]) {
+      return base64ToUint8Array(store[paper.id]);
+    }
+    if (!paper.pdfUrl) return null;
+
+    const bundleUrl = paper.pdfUrl.endsWith(".pdf")
+      ? `${paper.pdfUrl}.js`
+      : `${paper.pdfUrl}.pdf.js`;
+    try {
+      await loadScriptOnce(bundleUrl);
+      const b64 = store[paper.id] || store[paper.pdfUrl];
+      if (b64) {
+        return base64ToUint8Array(b64);
+      }
+    } catch (_err) {
+      return null;
+    }
+    return null;
+  }
+
+  async function openDocument(paper) {
+    const lib = await ensurePdfJs();
+    const cacheKey = paper.id || paper.pdfUrl;
+    if (docCache.has(cacheKey)) {
+      return docCache.get(cacheKey);
+    }
+
+    let source = null;
+    if (paper.hasLocalPdfBlob && paper.id) {
+      const bytes = await ns.Data.loadPdfBytes(paper.id);
+      if (bytes) {
+        source = { data: bytes instanceof ArrayBuffer ? new Uint8Array(bytes.slice(0)) : bytes };
+      }
+    }
+
+    if (!source && paper.pdfUrl) {
+      if (isFileProtocol()) {
+        const bytes = await loadFileProtocolPdfBytes(paper);
+        if (bytes) {
+          source = { data: bytes };
+        }
+      } else {
+        source = { url: paper.pdfUrl };
+      }
+    }
+
+    if (!source) {
+      return null;
+    }
+
+    const docOptions = isFileProtocol()
+      ? { ...source, enableXfa: false, disableFontFace: false }
+      : { ...source, cMapUrl: CMAP_URL, cMapPacked: true, enableXfa: false };
+
+    const loadingTask = lib.getDocument(docOptions);
+    const pdfDoc = await loadingTask.promise;
+    docCache.set(cacheKey, pdfDoc);
+    return pdfDoc;
+  }
+
+  function invalidateCache(paperId) {
+    if (docCache.has(paperId)) {
+      const old = docCache.get(paperId);
+      docCache.delete(paperId);
+      try {
+        old.destroy();
+      } catch (_err) {
+        // ignore
+      }
+    }
+  }
+
+  async function renderPageToCanvas(pdfDoc, pageNumber, canvas, displayWidth) {
+    const page = await pdfDoc.getPage(pageNumber);
+    const baseViewport = page.getViewport({ scale: 1 });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+    const cssScale = displayWidth / baseViewport.width;
+    const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+    canvas.width = Math.max(1, Math.floor(renderViewport.width));
+    canvas.height = Math.max(1, Math.floor(renderViewport.height));
+    canvas.style.width = `${Math.round(displayWidth)}px`;
+    canvas.style.height = `${Math.round(baseViewport.height * cssScale)}px`;
+
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const renderTask = page.render({ canvasContext: ctx, viewport: renderViewport });
+    await renderTask.promise;
+    return {
+      width: Math.round(displayWidth),
+      height: Math.round(baseViewport.height * cssScale),
+      aspect: baseViewport.width / baseViewport.height,
+    };
+  }
+
+  async function ingestPdfFile(file) {
+    const lib = await ensurePdfJs();
+    const arrayBuffer = await file.arrayBuffer();
+    const docOptions = isFileProtocol()
+      ? { data: new Uint8Array(arrayBuffer.slice(0)), enableXfa: false }
+      : { data: new Uint8Array(arrayBuffer.slice(0)), cMapUrl: CMAP_URL, cMapPacked: true, enableXfa: false };
+
+    const pdfDoc = await lib.getDocument(docOptions).promise;
+
+    const page1 = await pdfDoc.getPage(1);
+    const baseVp = page1.getViewport({ scale: 1 });
+    const targetWidth = 840;
+    const vp = page1.getViewport({ scale: targetWidth / baseVp.width });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page1.render({ canvasContext: ctx, viewport: vp }).promise;
+
+    let coverDataUrl = "";
+    try {
+      coverDataUrl = canvas.toDataURL("image/webp", 0.88);
+    } catch (_err) {
+      coverDataUrl = canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    let info = {};
+    try {
+      const meta = await pdfDoc.getMetadata();
+      info = (meta && meta.info) || {};
+    } catch (_err) {
+      info = {};
+    }
+
+    let pageText = "";
+    try {
+      const textContent = await page1.getTextContent();
+      pageText = textContent.items.map((it) => it.str).join(" ");
+    } catch (_err) {
+      pageText = "";
+    }
+
+    const doiMatch = `${info.Subject || ""} ${pageText}`.match(/\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/);
+    const yearMatch = `${info.Subject || ""} ${info.CreationDate || ""} ${pageText}`.match(/\b(20[0-3]\d)\b/);
+    const abstractMatch = pageText.match(/ABSTRACT\s+([\s\S]{80,900}?)(?:Keywords|1\.\s*Introduction|Nomenclature)/i);
+
+    const fallbackTitle = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+    const title = info.Title && info.Title.trim().length > 6 ? info.Title.trim() : fallbackTitle;
+    const authors = info.Author
+      ? info.Author.split(/[,;]+/).map((s) => s.trim()).filter(Boolean)
+      : ["Author"];
+    const keywords = info.Keywords
+      ? info.Keywords.split(/[,;]+/).map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    const numPages = pdfDoc.numPages;
+    try {
+      pdfDoc.destroy();
+    } catch (_err) {
+      // ignore
+    }
+
+    return {
+      arrayBuffer,
+      firstPageImg: coverDataUrl,
+      numPages,
+      suggested: {
+        title,
+        authors,
+        publisher: info.Creator || "",
+        year: yearMatch ? Number(yearMatch[1]) : new Date().getFullYear(),
+        doi: doiMatch ? doiMatch[1].replace(/[.,;)]+$/, "") : "",
+        keywords,
+        abstract: abstractMatch ? abstractMatch[1].replace(/\s+/g, " ").trim() : "",
+        pages: `${numPages} pp.`,
+      },
+    };
+  }
+
+  ns.PdfEngine = {
+    openDocument,
+    invalidateCache,
+    renderPageToCanvas,
+    ingestPdfFile,
+  };
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- wall-renderer.js ---
+/**
+ * Cable-Driven Responsive Exhibition Wall Renderer (Layers 2, 3, 4 & 5)
+ * - Auto-calculates papers per steel rail by viewport width (5-6 desktop, 3-4 tablet/laptop)
+ * - Supports Continuous Rail flow and Year-Grouped Rails (with etched concrete year markers)
+ * - Places stainless steel end standoffs and intermediate pass-through anchors every 3-4 papers
+ * - Supports Scheme A (real PDF page 1 render) and Scheme B (high-fidelity two-column academic fallback)
+ */
+(function (ns) {
+  "use strict";
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function computeColumnsForWidth(viewportWidth) {
+    if (viewportWidth >= 1680) return 6;
+    if (viewportWidth >= 1360) return 5;
+    if (viewportWidth >= 1060) return 4;
+    if (viewportWidth >= 768) return 3;
+    if (viewportWidth >= 480) return 2;
+    return 1;
+  }
+
+  /**
+   * Partition papers into cable rail rows according to layoutMode and panoramic mode.
+   */
+  function buildRailGroups(papers, options) {
+    const { layoutMode, panoramic, cols, includeAddSlot } = options;
+
+    if (layoutMode === "year-grouped") {
+      const byYear = new Map();
+      for (const p of papers) {
+        const y = p.year || "Archive";
+        if (!byYear.has(y)) byYear.set(y, []);
+        byYear.get(y).push(p);
+      }
+      const years = Array.from(byYear.keys()).sort((a, b) => Number(b) - Number(a));
+      const rails = [];
+      years.forEach((year, yIdx) => {
+        const items = byYear.get(year);
+        if (panoramic) {
+          rails.push({
+            label: String(year),
+            subLabel: `${items.length} ${items.length > 1 ? "WORKS" : "WORK"}`,
+            papers: items,
+            showAddSlot: includeAddSlot && yIdx === years.length - 1,
+          });
+        } else {
+          for (let i = 0; i < items.length; i += cols) {
+            const chunk = items.slice(i, i + cols);
+            const isLastOverall = yIdx === years.length - 1 && i + cols >= items.length;
+            rails.push({
+              label: i === 0 ? String(year) : `${year}·`,
+              subLabel: i === 0 ? `${items.length} ${items.length > 1 ? "WORKS" : "WORK"}` : "CONT.",
+              papers: chunk,
+              showAddSlot: includeAddSlot && isLastOverall && chunk.length < cols,
+            });
+          }
+        }
+      });
+      if (includeAddSlot && rails.length > 0) {
+        const last = rails[rails.length - 1];
+        if (!last.showAddSlot && !panoramic && last.papers.length >= cols) {
+          rails.push({
+            label: "NEW",
+            subLabel: "RAIL",
+            papers: [],
+            showAddSlot: true,
+          });
+        }
+      }
+      return rails;
+    }
+
+    // Continuous flow across horizontal rails
+    if (panoramic) {
+      return [
+        {
+          label: papers.length ? String(papers[0].year || "01") : "01",
+          subLabel: "PANORAMA",
+          papers,
+          showAddSlot: includeAddSlot,
+        },
+      ];
+    }
+
+    const rails = [];
+    const totalItems = papers.length + (includeAddSlot ? 1 : 0);
+    const numRails = Math.max(1, Math.ceil(totalItems / cols));
+    for (let r = 0; r < numRails; r += 1) {
+      const slice = papers.slice(r * cols, (r + 1) * cols);
+      const isLast = r === numRails - 1;
+      const yearsInRow = Array.from(new Set(slice.map((p) => p.year).filter(Boolean)));
+      const label =
+        yearsInRow.length === 1
+          ? String(yearsInRow[0])
+          : yearsInRow.length > 1
+            ? `${yearsInRow[0]}`
+            : `R·0${r + 1}`;
+      rails.push({
+        label,
+        subLabel: `RAIL 0${r + 1}`,
+        papers: slice,
+        showAddSlot: includeAddSlot && isLast,
+      });
+    }
+    return rails;
+  }
+
+  /**
+   * Scheme B: High-fidelity simulated academic two-column first page fallback.
+   */
+  function renderAcademicFallbackHtml(paper) {
+    const authors = (paper.authors || []).join(", ");
+    const abstractText =
+      paper.abstract ||
+      "Accepted manuscript in press. Full formatted proof will replace this curatorial preview upon publication or PDF upload.";
+    const kwText = (paper.keywords || []).slice(0, 4).join(" · ");
+    const highlights = (paper.highlights || []).join(" ");
+    const col1 =
+      highlights ||
+      abstractText.slice(0, Math.max(120, Math.floor(abstractText.length * 0.55)));
+    const col2 =
+      abstractText.length > 140
+        ? abstractText.slice(Math.floor(abstractText.length * 0.42))
+        : "1. Introduction — Architectural and analytical investigations presented in this study establish quantitative evidence across multi-scale benchmarks and reproducible physical modeling workflows.";
+
+    return `
+      <div class="paper-typeset-fallback" aria-hidden="true">
+        <div class="typeset-masthead">
+          <span>${escapeHtml(paper.journal)}</span>
+          <span>${escapeHtml(paper.volume || String(paper.year))}</span>
+        </div>
+        <h4 class="typeset-title">${escapeHtml(paper.title)}</h4>
+        <p class="typeset-authors">${escapeHtml(authors)}</p>
+        ${paper.affiliation ? `<p class="typeset-affil">${escapeHtml(paper.affiliation)}</p>` : ""}
+        <div class="typeset-abstract-box">
+          <div class="typeset-abstract-label">Abstract</div>
+          <p class="typeset-abstract-text">${escapeHtml(abstractText)}</p>
+        </div>
+        <div class="typeset-columns">
+          <div>
+            <h5 class="typeset-col-heading">1. Introduction</h5>
+            <p class="typeset-col-body">${escapeHtml(col1)}</p>
+          </div>
+          <div>
+            <h5 class="typeset-col-heading">2. Methodology</h5>
+            <p class="typeset-col-body">${escapeHtml(col2)}</p>
+          </div>
+        </div>
+        <div class="typeset-footer">
+          <span>${escapeHtml(kwText || paper.publisher || "Academic Archive")}</span>
+          <span>${escapeHtml(paper.doi ? `doi:${paper.doi}` : String(paper.year))}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPaperUnitHtml(paper) {
+    const tilt = ns.Data.getDeterministicTilt(paper);
+    const clipLeftRot = ns.Data.getClipSkew(paper, "L");
+    const clipRightRot = ns.Data.getClipSkew(paper, "R");
+    const publisherSvg = ns.Icons.getPublisherSvg(paper.publisher, paper.journal);
+    const doiUrl = paper.doi
+      ? `https://doi.org/${paper.doi.replace(/^https?:\/\/doi\.org\//i, "")}`
+      : "";
+    const qrSvg = doiUrl ? ns.Icons.generateQrSvg(doiUrl) : "";
+
+    const badgesHtml = (paper.badges || [])
+      .map((badge) => {
+        const tone = badge.tone || "terracotta";
+        const pos = badge.position || "top-right";
+        return `<span class="washi-badge washi-badge--${escapeHtml(pos)} washi-badge--${escapeHtml(tone)}">${escapeHtml(badge.text)}</span>`;
+      })
+      .join("");
+
+    const surfaceContent = paper.firstPageImg
+      ? `<img class="paper-cover-image" src="${escapeHtml(paper.firstPageImg)}" alt="${escapeHtml(paper.title)}" loading="lazy" decoding="async" />`
+      : renderAcademicFallbackHtml(paper);
+
+    const citationLine = [paper.year, paper.volume].filter(Boolean).join(" · ");
+    const partitionLine = [paper.partition, paper.impactFactor ? `IF ${paper.impactFactor}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+
+    return `
+      <article class="paper-hang-unit" data-paper-id="${escapeHtml(paper.id)}">
+        <!-- Layer 4: Twin matte-black binder clips clamped over steel rail -->
+        <div class="binder-clips-group" aria-hidden="true">
+          <img
+            class="binder-clip binder-clip--left"
+            src="./assets/hardware/clip-binder.png"
+            alt=""
+            style="--clip-left-rot: ${clipLeftRot}deg"
+            draggable="false"
+          />
+          <img
+            class="binder-clip binder-clip--right"
+            src="./assets/hardware/clip-binder.png"
+            alt=""
+            style="--clip-right-rot: ${clipRightRot}deg"
+            draggable="false"
+          />
+        </div>
+
+        <!-- Layer 3: Physical A4 Printed Paper Sheet -->
+        <button
+          type="button"
+          class="paper-sheet-button"
+          data-action="open-paper"
+          data-paper-id="${escapeHtml(paper.id)}"
+          data-tilt="${tilt}"
+          style="--paper-tilt: ${tilt}deg"
+          aria-label="阅读论文：${escapeHtml(paper.title)}"
+        >
+          <div class="paper-print-surface">
+            ${surfaceContent}
+            <div class="paper-grain-overlay" aria-hidden="true"></div>
+            <div class="paper-curvature-sheen" aria-hidden="true"></div>
+            <span class="paper-read-hint" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              取下精读
+            </span>
+          </div>
+        </button>
+
+        <!-- Layer 5a: Tilted Morandi Washi Tape Badges -->
+        ${badgesHtml}
+
+        <!-- Layer 5b: Museum Cardstock Plaque with Publisher SVG & Real DOI QR -->
+        <div class="paper-plaque">
+          <div class="plaque-meta">
+            <span class="plaque-publisher-icon" title="${escapeHtml(paper.publisher || paper.journal)}">
+              ${publisherSvg}
+            </span>
+            <div class="plaque-text">
+              <div class="plaque-journal" title="${escapeHtml(paper.journal)}">${escapeHtml(paper.journal)}</div>
+              <div class="plaque-citation-line">${escapeHtml(citationLine)}</div>
+              ${partitionLine ? `<div class="plaque-partition-line">${escapeHtml(partitionLine)}</div>` : ""}
+            </div>
+          </div>
+          ${
+            qrSvg
+              ? `<a class="plaque-qr-wrap" href="${escapeHtml(doiUrl)}" target="_blank" rel="noopener noreferrer" title="扫码或点击打开 DOI：${escapeHtml(paper.doi)}" aria-label="打开 DOI ${escapeHtml(paper.doi)}">${qrSvg}</a>`
+              : ""
+          }
+        </div>
+      </article>
+    `;
+  }
+
+  function renderAddSlotHtml() {
+    return `
+      <button type="button" class="paper-add-slot" data-action="open-manager-add" aria-label="拖入 PDF 或新增论文上墙">
+        <span class="paper-add-slot-icon" aria-hidden="true">+</span>
+        <h4 class="paper-add-slot-title">挂上新论文</h4>
+        <p class="paper-add-slot-sub">拖拽 PDF 至墙面自动渲染首页<br/>或导入 papers.json</p>
+      </button>
+    `;
+  }
+
+  /**
+   * Compute intermediate stainless steel pass-through anchor positions every 3-4 papers.
+   */
+  function renderIntermediateAnchorsHtml(cols, itemCount, panoramic) {
+    const anchors = [];
+    if (panoramic) {
+      for (let idx = 3; idx < itemCount; idx += 3) {
+        const px = 96 + 44 + idx * 310 - 27;
+        anchors.push(
+          `<img class="cable-anchor cable-anchor--mid" src="./assets/hardware/cable-mount-mid.png" alt="" style="left: ${px}px" aria-hidden="true" draggable="false" />`
+        );
+      }
+      return anchors.join("");
+    }
+
+    if (cols >= 4) {
+      const splitCount = cols >= 6 ? [33.5, 66.5] : [50];
+      for (const pct of splitCount) {
+        anchors.push(
+          `<img class="cable-anchor cable-anchor--mid" src="./assets/hardware/cable-mount-mid.png" alt="" style="left: calc(var(--concrete-width) + (100% - var(--concrete-width)) * ${(pct / 100).toFixed(3)})" aria-hidden="true" draggable="false" />`
+        );
+      }
+    }
+    return anchors.join("");
+  }
+
+  function renderWall(container, papers, options) {
+    const cols = computeColumnsForWidth(options.viewportWidth || window.innerWidth);
+    const showAddSlot = Boolean(options.showAddSlot);
+
+    if (!papers.length && options.hasActiveFilter) {
+      container.innerHTML = `
+        <div class="gallery-empty-state">
+          <h3>展墙上暂无匹配论文</h3>
+          <p>当前检索或筛选条件下未找到对应成果，请尝试清空筛选条件或切换年份查看。</p>
+          <button type="button" class="ui-btn ui-btn--primary" data-action="reset-filters">重置筛选</button>
+        </div>
+      `;
+      return { cols, railCount: 0 };
+    }
+
+    const rails = buildRailGroups(papers, {
+      layoutMode: options.layoutMode || "continuous",
+      panoramic: Boolean(options.panoramic),
+      cols,
+      includeAddSlot: showAddSlot,
+    });
+
+    const html = rails
+      .map((rail) => {
+        const itemCount = rail.papers.length + (rail.showAddSlot ? 1 : 0);
+        const midAnchors = renderIntermediateAnchorsHtml(cols, itemCount, Boolean(options.panoramic));
+        const unitsHtml = rail.papers.map(renderPaperUnitHtml).join("");
+        const addSlotHtml = rail.showAddSlot ? renderAddSlotHtml() : "";
+        return `
+          <section class="cable-rail-section" aria-label="展墙导轨 ${escapeHtml(rail.label)}">
+            <!-- Etched concrete column marker -->
+            <div class="concrete-rail-marker" aria-hidden="true">
+              <span class="concrete-marker-year">${escapeHtml(rail.label)}</span>
+              <span class="concrete-marker-sub">${escapeHtml(rail.subLabel)}</span>
+            </div>
+
+            <!-- Layer 2: Horizontal Stainless Steel Cable & Standoff Anchors -->
+            <div class="steel-cable-track" aria-hidden="true"></div>
+            <img class="cable-anchor cable-anchor--left" src="./assets/hardware/cable-mount.png" alt="" aria-hidden="true" draggable="false" />
+            ${midAnchors}
+            <img class="cable-anchor cable-anchor--right" src="./assets/hardware/cable-mount.png" alt="" aria-hidden="true" draggable="false" />
+
+            <!-- Suspended Papers Along This Rail -->
+            <div class="rail-papers-row" style="--rail-cols: ${cols}">
+              ${unitsHtml}
+              ${addSlotHtml}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = html;
+    return { cols, railCount: rails.length };
+  }
+
+  ns.WallRenderer = {
+    computeColumnsForWidth,
+    renderWall,
+    renderAcademicFallbackHtml,
+    escapeHtml,
+  };
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- reader-modal.js ---
+/**
+ * Silky FLIP Take-Down Choreography & Interactive Archival Multi-Page PDF Reader
+ *
+ * Physical sequence on click:
+ *   1. Record exact DOMRect & tiltDeg of the clicked paper sheet on the wall
+ *   2. Leave twin black binder clips hanging on the steel cable; detach paper into GPU FLIP clone
+ *   3. Smoothly dim & blur the gallery wall while flying the paper into the left reading desk
+ *   4. Cross-fade seamlessly from instant WebP cover to ultra-crisp PDF.js retina canvases
+ *   5. Support Continuous Scroll, Single-Page Flip, Zoom (70%-240%), 2.5x Magnifier Loupe,
+ *      Collapsible Page Thumbnails, Focus Reading Mode, and Minimalist White Academic Dossier
+ *   6. On close, reverse-FLIP smoothly glides the paper right back into its binder clips!
+ */
+(function (ns) {
+  "use strict";
+
+  const FLIP_OPEN_MS = 520;
+  const FLIP_CLOSE_MS = 420;
+
+  class ReaderModalController {
+    constructor(elements, callbacks) {
+      this.el = elements;
+      this.callbacks = callbacks || {};
+      this.activePaper = null;
+      this.activeUnitEl = null;
+      this.pdfDoc = null;
+      this.totalPages = 1;
+      this.currentPage = 1;
+      this.zoom = 1.0; // relative to fit-width baseline
+      this.viewMode = "scroll"; // "scroll" | "single"
+      this.citationStyle = "bibtex";
+      this.loupeEnabled = false;
+      this.thumbsOpen = false;
+      this.focusRead = false;
+      this.isAnimating = false;
+      this.renderedPages = new Set();
+      this.pageObserver = null;
+      this.pageFrames = [];
+      this.ownerName = "";
+      this.renderGeneration = 0;
+
+      this._bindEvents();
+    }
+
+    _bindEvents() {
+      const { el } = this;
+
+      el.closeBtn.addEventListener("click", () => this.close());
+      el.toolbarCloseBtn.addEventListener("click", () => this.close());
+      el.overlay.addEventListener("click", (e) => {
+        if (e.target === el.overlay || e.target === el.pagesViewport) {
+          this.close();
+        }
+      });
+
+      // Reading controls
+      el.modeScrollBtn.addEventListener("click", () => this.setViewMode("scroll"));
+      el.modeSingleBtn.addEventListener("click", () => this.setViewMode("single"));
+      el.thumbsToggleBtn.addEventListener("click", () => this.toggleThumbs());
+      el.loupeToggleBtn.addEventListener("click", () => this.toggleLoupe());
+      el.focusToggleBtn.addEventListener("click", () => this.toggleFocusRead());
+
+      el.zoomOutBtn.addEventListener("click", () => this.setZoom(this.zoom - 0.15));
+      el.zoomInBtn.addEventListener("click", () => this.setZoom(this.zoom + 0.15));
+      el.zoomResetBtn.addEventListener("click", () => this.setZoom(1.0));
+
+      el.prevPageBtn.addEventListener("click", () => this.goToPage(this.currentPage - 1));
+      el.nextPageBtn.addEventListener("click", () => this.goToPage(this.currentPage + 1));
+      el.sidePrevBtn.addEventListener("click", () => this.goToPage(this.currentPage - 1));
+      el.sideNextBtn.addEventListener("click", () => this.goToPage(this.currentPage + 1));
+
+      el.pageInput.addEventListener("change", () => {
+        const val = parseInt(el.pageInput.value, 10);
+        if (Number.isFinite(val)) {
+          this.goToPage(val);
+        } else {
+          el.pageInput.value = String(this.currentPage);
+        }
+      });
+
+      // Ctrl + Wheel zoom inside PDF viewport
+      el.pagesViewport.addEventListener(
+        "wheel",
+        (e) => {
+          if (!this.activePaper) return;
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.12 : -0.12;
+            this.setZoom(this.zoom + delta);
+          }
+        },
+        { passive: false }
+      );
+
+      // Interactive 2.5x Magnifier Loupe tracking
+      el.pagesViewport.addEventListener("mousemove", (e) => this._updateLoupe(e));
+      el.pagesViewport.addEventListener("mouseleave", () => {
+        el.loupe.classList.remove("is-visible");
+      });
+
+      // Citation tabs & one-click copy
+      el.citationTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.citationStyle = btn.dataset.citeStyle || "bibtex";
+          this._renderCitation();
+        });
+      });
+
+      el.citationCopyBtn.addEventListener("click", async () => {
+        if (!this.activePaper) return;
+        const text = ns.Data.formatCitation(this.activePaper, this.citationStyle);
+        try {
+          await navigator.clipboard.writeText(text);
+          this._toast(`已复制 ${this.citationStyle.toUpperCase()} 引用格式`);
+        } catch (_err) {
+          // Fallback selection copy
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          this._toast(`已复制 ${this.citationStyle.toUpperCase()} 引用格式`);
+        }
+      });
+
+      // Keyboard navigation while reading
+      window.addEventListener("keydown", (e) => {
+        if (!this.activePaper) return;
+        if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.close();
+        } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          this.goToPage(this.currentPage + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          this.goToPage(this.currentPage - 1);
+        } else if (e.key === "+" || e.key === "=") {
+          e.preventDefault();
+          this.setZoom(this.zoom + 0.15);
+        } else if (e.key === "-") {
+          e.preventDefault();
+          this.setZoom(this.zoom - 0.15);
+        } else if (e.key === "0") {
+          e.preventDefault();
+          this.setZoom(1.0);
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          this.toggleFocusRead();
+        } else if (e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          this.toggleLoupe();
+        }
+      });
+    }
+
+    _toast(msg) {
+      if (this.callbacks.onToast) this.callbacks.onToast(msg);
+    }
+
+    _computePageDisplayWidth() {
+      const avail = this.el.pagesViewport.clientWidth - 76;
+      const base = Math.max(320, Math.min(avail, 860));
+      return Math.round(base * this.zoom);
+    }
+
+    /**
+     * Silky FLIP open choreography from exact paper DOMRect to reading desk.
+     */
+    async open(paper, sourceButtonEl, ownerName) {
+      if (this.isAnimating) return;
+      this.isAnimating = true;
+      this.renderGeneration += 1;
+      const gen = this.renderGeneration;
+
+      this.activePaper = paper;
+      this.ownerName = ownerName || "";
+      this.activeUnitEl = sourceButtonEl ? sourceButtonEl.closest(".paper-hang-unit") : null;
+      this.pdfDoc = null;
+      this.totalPages = 1;
+      this.currentPage = 1;
+      this.zoom = 1.0;
+      this.viewMode = "scroll";
+      this.loupeEnabled = false;
+      this.focusRead = false;
+      this.renderedPages.clear();
+      this._disconnectObserver();
+
+      // Update toolbar buttons & dossier metadata immediately
+      this._syncToolbarState();
+      this._populateDossier(paper);
+
+      // Prepare stage frame & measure exact destination rectangle before showing
+      const sourceRect = sourceButtonEl ? sourceButtonEl.getBoundingClientRect() : null;
+      const sourceTilt = sourceButtonEl ? parseFloat(sourceButtonEl.dataset.tilt || "0") : 0;
+
+      this.el.shell.classList.remove("is-focus-read");
+      this.el.thumbs.classList.add("is-collapsed");
+      this.thumbsOpen = false;
+      this.el.loupe.classList.remove("is-visible");
+      this.el.loupeToggleBtn.classList.remove("is-active");
+      this.el.thumbsToggleBtn.classList.remove("is-active");
+      this.el.focusToggleBtn.classList.remove("is-active");
+
+      // Show overlay & render initial instant page-1 preview shell
+      document.body.classList.add("is-reader-open");
+      this.el.overlay.classList.add("is-open");
+      this.el.overlay.setAttribute("aria-hidden", "false");
+      this.el.pagesViewport.classList.add("is-hidden-for-flip");
+
+      this._buildInitialPageShell(paper);
+      this.el.pagesViewport.scrollTop = 0;
+      const dossierScroll = this.el.overlay.querySelector(".dossier-scroll");
+      if (dossierScroll) dossierScroll.scrollTop = 0;
+
+      const targetFrame = this.pageFrames[0];
+      const targetRect = targetFrame ? targetFrame.getBoundingClientRect() : null;
+
+      // Detach original paper on wall (twin binder clips stay pinned to the cable!)
+      if (this.activeUnitEl) {
+        this.activeUnitEl.classList.add("is-detached");
+      }
+
+      // Kick off PDF.js document load concurrently during FLIP flight!
+      const pdfPromise = ns.PdfEngine.openDocument(paper).catch(() => null);
+
+      if (sourceRect && targetRect && targetRect.width > 40) {
+        await this._runFlipAnimation({
+          paper,
+          fromRect: sourceRect,
+          toRect: targetRect,
+          fromRotate: sourceTilt,
+          toRotate: 0,
+          duration: FLIP_OPEN_MS,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          onMidway: () => {
+            this.el.overlay.classList.add("is-settled");
+          },
+        });
+      } else {
+        this.el.overlay.classList.add("is-settled");
+      }
+
+      if (gen !== this.renderGeneration) return;
+      this.el.pagesViewport.classList.remove("is-hidden-for-flip");
+      this.isAnimating = false;
+
+      // Seamless handoff to multi-page PDF.js rendering once loaded
+      const pdfDoc = await pdfPromise;
+      if (gen !== this.renderGeneration) return;
+
+      if (pdfDoc) {
+        this.pdfDoc = pdfDoc;
+        this.totalPages = pdfDoc.numPages;
+        this._syncToolbarState();
+        await this._upgradeToFullPdfPages(gen);
+        this._buildThumbnails(gen);
+      }
+    }
+
+    async close() {
+      if (!this.activePaper || this.isAnimating) return;
+      this.isAnimating = true;
+      this.renderGeneration += 1;
+
+      const paper = this.activePaper;
+      const unitEl = this.activeUnitEl;
+      const destBtn = unitEl ? unitEl.querySelector(".paper-sheet-button") : null;
+      const currentFrame = this.pageFrames[this.currentPage - 1] || this.pageFrames[0];
+
+      this.el.loupe.classList.remove("is-visible");
+      this.el.overlay.classList.remove("is-settled");
+
+      const fromRect = currentFrame ? currentFrame.getBoundingClientRect() : null;
+      const destRect = destBtn ? destBtn.getBoundingClientRect() : null;
+      const destTilt = destBtn ? parseFloat(destBtn.dataset.tilt || "0") : 0;
+
+      const destInViewport =
+        destRect &&
+        destRect.width > 20 &&
+        destRect.bottom > -40 &&
+        destRect.top < window.innerHeight + 40;
+
+      if (fromRect && destInViewport) {
+        this.el.pagesViewport.classList.add("is-hidden-for-flip");
+        document.body.classList.remove("is-reader-open");
+        this.el.overlay.classList.remove("is-open");
+
+        await this._runFlipAnimation({
+          paper,
+          fromRect,
+          toRect: destRect,
+          fromRotate: 0,
+          toRotate: destTilt,
+          duration: FLIP_CLOSE_MS,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          captureCanvas: currentFrame.querySelector("canvas"),
+        });
+      } else {
+        document.body.classList.remove("is-reader-open");
+        this.el.overlay.classList.remove("is-open");
+        await new Promise((r) => setTimeout(r, 260));
+      }
+
+      if (unitEl) {
+        unitEl.classList.remove("is-detached");
+      }
+
+      this._disconnectObserver();
+      this.el.overlay.setAttribute("aria-hidden", "true");
+      this.el.pagesViewport.classList.remove("is-hidden-for-flip");
+      this.el.pagesViewport.innerHTML = "";
+      this.el.thumbs.innerHTML = "";
+      this.pageFrames = [];
+      this.activePaper = null;
+      this.activeUnitEl = null;
+      this.pdfDoc = null;
+      this.isAnimating = false;
+    }
+
+    _runFlipAnimation({ paper, fromRect, toRect, fromRotate, toRotate, duration, easing, onMidway, captureCanvas }) {
+      return new Promise((resolve) => {
+        const clone = document.createElement("div");
+        clone.className = "flip-flying-sheet";
+        clone.style.left = `${fromRect.left}px`;
+        clone.style.top = `${fromRect.top}px`;
+        clone.style.width = `${fromRect.width}px`;
+        clone.style.height = `${fromRect.height}px`;
+
+        if (captureCanvas && captureCanvas.width > 0 && captureCanvas.height > 0) {
+          try {
+            const img = document.createElement("img");
+            img.src = captureCanvas.toDataURL("image/jpeg", 0.86);
+            clone.appendChild(img);
+          } catch (_err) {
+            if (paper.firstPageImg) {
+              clone.innerHTML = `<img src="${ns.WallRenderer.escapeHtml(paper.firstPageImg)}" alt="" />`;
+            }
+          }
+        } else if (paper.firstPageImg) {
+          clone.innerHTML = `<img src="${ns.WallRenderer.escapeHtml(paper.firstPageImg)}" alt="" />`;
+        } else {
+          clone.innerHTML = ns.WallRenderer.renderAcademicFallbackHtml(paper);
+        }
+
+        const grain = document.createElement("div");
+        grain.className = "paper-grain-overlay";
+        clone.appendChild(grain);
+        document.body.appendChild(clone);
+
+        const dx = toRect.left - fromRect.left;
+        const dy = toRect.top - fromRect.top;
+        const sx = toRect.width / Math.max(1, fromRect.width);
+        const sy = toRect.height / Math.max(1, fromRect.height);
+
+        const midwayTimer = onMidway ? setTimeout(onMidway, Math.round(duration * 0.42)) : null;
+
+        if (typeof clone.animate === "function") {
+          const anim = clone.animate(
+            [
+              { transform: `translate3d(0px, 0px, 0) scale(1, 1) rotate(${fromRotate}deg)` },
+              { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy}) rotate(${toRotate}deg)` },
+            ],
+            { duration, easing, fill: "forwards" }
+          );
+          anim.onfinish = () => {
+            if (midwayTimer) clearTimeout(midwayTimer);
+            if (onMidway) onMidway();
+            clone.remove();
+            resolve();
+          };
+          anim.oncancel = () => {
+            if (midwayTimer) clearTimeout(midwayTimer);
+            clone.remove();
+            resolve();
+          };
+        } else {
+          if (midwayTimer) clearTimeout(midwayTimer);
+          if (onMidway) onMidway();
+          clone.remove();
+          resolve();
+        }
+      });
+    }
+
+    _buildInitialPageShell(paper) {
+      const displayW = this._computePageDisplayWidth();
+      const displayH = Math.round(displayW * (297 / 210));
+      this.el.pagesViewport.innerHTML = "";
+
+      const frame = document.createElement("div");
+      frame.className = "reader-page-frame";
+      frame.dataset.page = "1";
+      frame.style.width = `${displayW}px`;
+      frame.style.height = `${displayH}px`;
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "reader-page-canvas";
+      frame.appendChild(canvas);
+
+      if (paper.firstPageImg) {
+        const preview = document.createElement("img");
+        preview.className = "reader-page-preview";
+        preview.src = paper.firstPageImg;
+        preview.alt = paper.title;
+        frame.appendChild(preview);
+      } else {
+        const fallbackWrap = document.createElement("div");
+        fallbackWrap.className = "reader-page-preview";
+        fallbackWrap.innerHTML = ns.WallRenderer.renderAcademicFallbackHtml(paper);
+        frame.appendChild(fallbackWrap);
+      }
+
+      const grain = document.createElement("div");
+      grain.className = "reader-page-grain";
+      frame.appendChild(grain);
+
+      const badge = document.createElement("span");
+      badge.className = "reader-page-badge";
+      badge.textContent = "1 / 1";
+      frame.appendChild(badge);
+
+      this.el.pagesViewport.appendChild(frame);
+      this.pageFrames = [frame];
+    }
+
+    async _upgradeToFullPdfPages(gen) {
+      if (!this.pdfDoc) return;
+      const page1 = await this.pdfDoc.getPage(1);
+      if (gen !== this.renderGeneration) return;
+
+      const vp = page1.getViewport({ scale: 1 });
+      const ratio = vp.height / vp.width;
+      const displayW = this._computePageDisplayWidth();
+      const displayH = Math.round(displayW * ratio);
+
+      // Keep frame 1 in place so there is ZERO flicker while upgrading it to retina PDF canvas!
+      const frame1 = this.pageFrames[0];
+      frame1.style.width = `${displayW}px`;
+      frame1.style.height = `${displayH}px`;
+      const badge1 = frame1.querySelector(".reader-page-badge");
+      if (badge1) badge1.textContent = `1 / ${this.totalPages}`;
+
+      // Create remaining page frames (2..N) lazily rendered via IntersectionObserver
+      for (let p = 2; p <= this.totalPages; p += 1) {
+        const frame = document.createElement("div");
+        frame.className = "reader-page-frame";
+        frame.dataset.page = String(p);
+        frame.style.width = `${displayW}px`;
+        frame.style.height = `${displayH}px`;
+
+        const skeleton = document.createElement("div");
+        skeleton.className = "reader-page-skeleton";
+        skeleton.textContent = `Loading Page ${p}…`;
+        frame.appendChild(skeleton);
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "reader-page-canvas";
+        frame.appendChild(canvas);
+
+        const grain = document.createElement("div");
+        grain.className = "reader-page-grain";
+        frame.appendChild(grain);
+
+        const badge = document.createElement("span");
+        badge.className = "reader-page-badge";
+        badge.textContent = `${p} / ${this.totalPages}`;
+        frame.appendChild(badge);
+
+        this.el.pagesViewport.appendChild(frame);
+        this.pageFrames.push(frame);
+      }
+
+      this._applyViewModeVisibility();
+      this._setupPageObserver(gen);
+
+      // Immediately render page 1 and pre-render page 2 for instant silky scrolling
+      await this._renderSinglePage(1, gen);
+      if (this.totalPages >= 2 && gen === this.renderGeneration) {
+        this._renderSinglePage(2, gen);
+      }
+    }
+
+    async _renderSinglePage(pageNum, gen) {
+      if (!this.pdfDoc || pageNum < 1 || pageNum > this.totalPages) return;
+      const key = `${pageNum}@${Math.round(this.zoom * 100)}`;
+      if (this.renderedPages.has(key)) return;
+      this.renderedPages.add(key);
+
+      const frame = this.pageFrames[pageNum - 1];
+      if (!frame) return;
+      const canvas = frame.querySelector("canvas");
+      const displayW = this._computePageDisplayWidth();
+
+      try {
+        const dim = await ns.PdfEngine.renderPageToCanvas(this.pdfDoc, pageNum, canvas, displayW);
+        if (gen !== this.renderGeneration) return;
+
+        frame.style.width = `${dim.width}px`;
+        frame.style.height = `${dim.height}px`;
+
+        const preview = frame.querySelector(".reader-page-preview");
+        if (preview) preview.classList.add("is-faded");
+        const skeleton = frame.querySelector(".reader-page-skeleton");
+        if (skeleton) skeleton.remove();
+      } catch (_err) {
+        this.renderedPages.delete(key);
+      }
+    }
+
+    _setupPageObserver(gen) {
+      this._disconnectObserver();
+      if (!("IntersectionObserver" in window)) return;
+
+      this.pageObserver = new IntersectionObserver(
+        (entries) => {
+          let topVisiblePage = null;
+          let maxRatio = 0;
+
+          for (const entry of entries) {
+            const p = Number(entry.target.dataset.page);
+            if (entry.isIntersecting) {
+              this._renderSinglePage(p, gen);
+              if (p + 1 <= this.totalPages) this._renderSinglePage(p + 1, gen);
+              if (entry.intersectionRatio > maxRatio) {
+                maxRatio = entry.intersectionRatio;
+                topVisiblePage = p;
+              }
+            }
+          }
+
+          if (this.viewMode === "scroll" && topVisiblePage && topVisiblePage !== this.currentPage) {
+            this.currentPage = topVisiblePage;
+            this._syncToolbarState();
+          }
+        },
+        {
+          root: this.el.pagesViewport,
+          rootMargin: "320px 0px",
+          threshold: [0.05, 0.35, 0.65],
+        }
+      );
+
+      this.pageFrames.forEach((f) => this.pageObserver.observe(f));
+    }
+
+    _disconnectObserver() {
+      if (this.pageObserver) {
+        this.pageObserver.disconnect();
+        this.pageObserver = null;
+      }
+    }
+
+    async _buildThumbnails(gen) {
+      if (!this.pdfDoc) return;
+      this.el.thumbs.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      for (let p = 1; p <= this.totalPages; p += 1) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `reader-thumb-item${p === this.currentPage ? " is-active" : ""}`;
+        item.dataset.page = String(p);
+        item.innerHTML = `<canvas class="reader-thumb-canvas"></canvas><span class="reader-thumb-num">${p}</span>`;
+        item.addEventListener("click", () => this.goToPage(p));
+        frag.appendChild(item);
+      }
+      this.el.thumbs.appendChild(frag);
+
+      // Render thumbnails sequentially in small batches to stay 60fps responsive
+      const canvases = this.el.thumbs.querySelectorAll(".reader-thumb-canvas");
+      for (let i = 0; i < canvases.length; i += 1) {
+        if (gen !== this.renderGeneration) return;
+        try {
+          await ns.PdfEngine.renderPageToCanvas(this.pdfDoc, i + 1, canvases[i], 108);
+        } catch (_err) {
+          // ignore individual thumb errors
+        }
+      }
+    }
+
+    setViewMode(mode) {
+      this.viewMode = mode === "single" ? "single" : "scroll";
+      this._applyViewModeVisibility();
+      this._syncToolbarState();
+      if (this.viewMode === "single") {
+        this._renderSinglePage(this.currentPage, this.renderGeneration);
+        if (this.currentPage + 1 <= this.totalPages) {
+          this._renderSinglePage(this.currentPage + 1, this.renderGeneration);
+        }
+      } else {
+        const target = this.pageFrames[this.currentPage - 1];
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    _applyViewModeVisibility() {
+      const isSingle = this.viewMode === "single";
+      this.el.stage.classList.toggle("is-single-mode", isSingle);
+      this.el.pagesViewport.classList.toggle("is-single-mode", isSingle);
+
+      this.pageFrames.forEach((frame, idx) => {
+        if (!isSingle) {
+          frame.style.display = "";
+          frame.classList.remove("is-entering");
+        } else {
+          const active = idx + 1 === this.currentPage;
+          frame.style.display = active ? "" : "none";
+          if (active) {
+            frame.classList.remove("is-entering");
+            void frame.offsetWidth;
+            frame.classList.add("is-entering");
+          }
+        }
+      });
+    }
+
+    goToPage(pageNum) {
+      const clamped = Math.max(1, Math.min(this.totalPages, pageNum));
+      this.currentPage = clamped;
+      this._syncToolbarState();
+
+      if (this.viewMode === "single") {
+        this._applyViewModeVisibility();
+        this.el.pagesViewport.scrollTop = 0;
+        this._renderSinglePage(clamped, this.renderGeneration);
+        if (clamped + 1 <= this.totalPages) {
+          this._renderSinglePage(clamped + 1, this.renderGeneration);
+        }
+      } else {
+        const frame = this.pageFrames[clamped - 1];
+        if (frame) {
+          frame.scrollIntoView({ behavior: "smooth", block: "start" });
+          this._renderSinglePage(clamped, this.renderGeneration);
+        }
+      }
+    }
+
+    setZoom(nextZoom) {
+      const clamped = Math.max(0.7, Math.min(2.4, Number(nextZoom.toFixed(2))));
+      if (clamped === this.zoom) return;
+      this.zoom = clamped;
+      this.renderedPages.clear();
+      this._syncToolbarState();
+
+      const displayW = this._computePageDisplayWidth();
+      this.pageFrames.forEach((frame) => {
+        const curW = parseFloat(frame.style.width) || displayW;
+        const curH = parseFloat(frame.style.height) || Math.round(displayW * (297 / 210));
+        const ratio = curH / Math.max(1, curW);
+        frame.style.width = `${displayW}px`;
+        frame.style.height = `${Math.round(displayW * ratio)}px`;
+      });
+
+      if (this.pdfDoc) {
+        const gen = this.renderGeneration;
+        this._renderSinglePage(this.currentPage, gen);
+        if (this.currentPage + 1 <= this.totalPages) this._renderSinglePage(this.currentPage + 1, gen);
+        if (this.currentPage - 1 >= 1) this._renderSinglePage(this.currentPage - 1, gen);
+      }
+    }
+
+    toggleThumbs() {
+      this.thumbsOpen = !this.thumbsOpen;
+      this.el.thumbs.classList.toggle("is-collapsed", !this.thumbsOpen);
+      this.el.thumbsToggleBtn.classList.toggle("is-active", this.thumbsOpen);
+    }
+
+    toggleLoupe() {
+      this.loupeEnabled = !this.loupeEnabled;
+      this.el.loupeToggleBtn.classList.toggle("is-active", this.loupeEnabled);
+      if (!this.loupeEnabled) {
+        this.el.loupe.classList.remove("is-visible");
+      } else {
+        this._toast("已开启高清放大镜，移动鼠标细看公式与图表");
+      }
+    }
+
+    toggleFocusRead() {
+      this.focusRead = !this.focusRead;
+      this.el.shell.classList.toggle("is-focus-read", this.focusRead);
+      this.el.focusToggleBtn.classList.toggle("is-active", this.focusRead);
+      // Re-fit page width subtly after transition completes
+      setTimeout(() => {
+        if (this.pdfDoc && this.zoom === 1.0) {
+          this.renderedPages.clear();
+          this._renderSinglePage(this.currentPage, this.renderGeneration);
+        }
+      }, 380);
+    }
+
+    _updateLoupe(event) {
+      if (!this.loupeEnabled) return;
+      const frame = event.target.closest(".reader-page-frame");
+      if (!frame) {
+        this.el.loupe.classList.remove("is-visible");
+        return;
+      }
+
+      const canvas = frame.querySelector("canvas");
+      const previewImg = frame.querySelector("img.reader-page-preview");
+      const source = canvas && canvas.width > 10 ? canvas : previewImg;
+      if (!source) return;
+
+      const rect = frame.getBoundingClientRect();
+      const relX = (event.clientX - rect.left) / rect.width;
+      const relY = (event.clientY - rect.top) / rect.height;
+      if (relX < 0 || relX > 1 || relY < 0 || relY > 1) {
+        this.el.loupe.classList.remove("is-visible");
+        return;
+      }
+
+      const loupeSize = 210;
+      const zoomFactor = 2.4;
+      const loupeCanvas = this.el.loupeCanvas;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      loupeCanvas.width = loupeSize * dpr;
+      loupeCanvas.height = loupeSize * dpr;
+
+      const ctx = loupeCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, loupeCanvas.width, loupeCanvas.height);
+
+      const srcW = source.naturalWidth || source.width;
+      const srcH = source.naturalHeight || source.height;
+      const sampleW = srcW / zoomFactor * (loupeSize / rect.width);
+      const sampleH = srcH / zoomFactor * (loupeSize / rect.height);
+      const sx = relX * srcW - sampleW / 2;
+      const sy = relY * srcH - sampleH / 2;
+
+      ctx.drawImage(source, sx, sy, sampleW, sampleH, 0, 0, loupeCanvas.width, loupeCanvas.height);
+
+      this.el.loupe.style.left = `${Math.min(window.innerWidth - loupeSize - 14, Math.max(14, event.clientX - loupeSize / 2))}px`;
+      this.el.loupe.style.top = `${Math.min(window.innerHeight - loupeSize - 14, Math.max(14, event.clientY - loupeSize - 18))}px`;
+      this.el.loupe.classList.add("is-visible");
+    }
+
+    _syncToolbarState() {
+      const { el } = this;
+      el.pageInput.value = String(this.currentPage);
+      el.pageTotal.textContent = `/ ${this.totalPages}`;
+      el.zoomReadout.textContent = `${Math.round(this.zoom * 100)}%`;
+
+      el.prevPageBtn.disabled = this.currentPage <= 1;
+      el.nextPageBtn.disabled = this.currentPage >= this.totalPages;
+      el.sidePrevBtn.disabled = this.currentPage <= 1;
+      el.sideNextBtn.disabled = this.currentPage >= this.totalPages;
+
+      el.modeScrollBtn.classList.toggle("is-active", this.viewMode === "scroll");
+      el.modeSingleBtn.classList.toggle("is-active", this.viewMode === "single");
+
+      el.thumbs.querySelectorAll(".reader-thumb-item").forEach((item) => {
+        item.classList.toggle("is-active", Number(item.dataset.page) === this.currentPage);
+      });
+    }
+
+    _populateDossier(paper) {
+      const { el } = this;
+      const esc = ns.WallRenderer.escapeHtml;
+      const ownerLower = (this.ownerName || "").toLowerCase();
+
+      el.dossierVenue.innerHTML = `${ns.Icons.getPublisherSvg(paper.publisher, paper.journal)}<span>${esc(paper.journal)} · ${esc(paper.year)}</span>`;
+      el.dossierTitle.textContent = paper.title;
+
+      // Authors with highlighted owner & corresponding author marker
+      el.dossierAuthors.innerHTML = (paper.authors || [])
+        .map((author) => {
+          const isCorr = author.includes("*");
+          const clean = ns.Data.cleanAuthorName(author);
+          const isSelf = ownerLower && clean.toLowerCase().includes(ownerLower);
+          const cls = isSelf ? "dossier-author-self" : isCorr ? "dossier-author-corr" : "";
+          return `<span class="${cls}">${esc(author)}</span>`;
+        })
+        .join("");
+
+      el.dossierAffil.textContent = paper.affiliation || "";
+      el.dossierAffil.style.display = paper.affiliation ? "" : "none";
+
+      // Metrics cards
+      const metrics = [
+        { label: "Journal / Venue", value: paper.journal },
+        { label: "Volume & Year", value: [paper.volume, paper.year].filter(Boolean).join(" · ") || String(paper.year) },
+        { label: "Ranking / Partition", value: paper.partition || "—" },
+        { label: "Impact Factor", value: paper.impactFactor ? `IF ${paper.impactFactor}` : paper.pages || "—" },
+      ];
+      el.dossierMetrics.innerHTML = metrics
+        .map(
+          (m) => `
+          <div class="dossier-metric-card">
+            <div class="dossier-metric-label">${esc(m.label)}</div>
+            <div class="dossier-metric-value">${esc(m.value)}</div>
+          </div>`
+        )
+        .join("");
+
+      // Primary actions (DOI & PDF download/open)
+      const doiUrl = paper.doi ? `https://doi.org/${paper.doi.replace(/^https?:\/\/doi\.org\//i, "")}` : "";
+      if (doiUrl) {
+        el.doiLinkBtn.href = doiUrl;
+        el.doiLinkBtn.style.display = "";
+      } else {
+        el.doiLinkBtn.style.display = "none";
+      }
+
+      if (paper.pdfUrl) {
+        el.pdfDownloadBtn.href = paper.pdfUrl;
+        el.pdfDownloadBtn.download = `${paper.id || "paper"}.pdf`;
+        el.pdfDownloadBtn.style.display = "";
+      } else if (paper.hasLocalPdfBlob) {
+        el.pdfDownloadBtn.href = "#";
+        el.pdfDownloadBtn.style.display = "";
+        el.pdfDownloadBtn.onclick = async (e) => {
+          e.preventDefault();
+          const bytes = await ns.Data.loadPdfBytes(paper.id);
+          if (!bytes) return;
+          const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+          window.open(url, "_blank", "noopener");
+        };
+      } else {
+        el.pdfDownloadBtn.style.display = "none";
+      }
+
+      // Highlights
+      if (paper.highlights && paper.highlights.length) {
+        el.dossierHighlightsWrap.style.display = "";
+        el.dossierHighlights.innerHTML = paper.highlights.map((h) => `<li>${esc(h)}</li>`).join("");
+      } else {
+        el.dossierHighlightsWrap.style.display = "none";
+      }
+
+      // Abstract
+      el.dossierAbstract.textContent = paper.abstract || "暂无摘要信息。";
+
+      // Keywords
+      if (paper.keywords && paper.keywords.length) {
+        el.dossierKeywordsWrap.style.display = "";
+        el.dossierKeywords.innerHTML = paper.keywords
+          .map((kw) => `<span class="dossier-keyword-pill">${esc(kw)}</span>`)
+          .join("");
+      } else {
+        el.dossierKeywordsWrap.style.display = "none";
+      }
+
+      // DOI QR box
+      if (doiUrl) {
+        el.dossierDoiCard.style.display = "";
+        el.dossierDoiQr.innerHTML = ns.Icons.generateQrSvg(doiUrl);
+        el.dossierDoiText.textContent = doiUrl;
+      } else {
+        el.dossierDoiCard.style.display = "none";
+      }
+
+      this._renderCitation();
+    }
+
+    _renderCitation() {
+      if (!this.activePaper) return;
+      this.el.citationTabs.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.citeStyle === this.citationStyle);
+      });
+      this.el.citationCode.textContent = ns.Data.formatCitation(this.activePaper, this.citationStyle);
+    }
+  }
+
+  ns.ReaderModal = ReaderModalController;
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- pan-zoom.js ---
+/**
+ * Gallery Pan & Zoom Engine
+ * - Zoom slider (60% panoramic overview to 140% close-up inspection)
+ * - Panoramic Horizontal Exhibition Mode: drag canvas to stroll the wall + Ctrl/Wheel smooth zoom
+ */
+(function (ns) {
+  "use strict";
+
+  class PanZoomController {
+    constructor(viewportEl, canvasEl, onScaleChange) {
+      this.viewport = viewportEl;
+      this.canvas = canvasEl;
+      this.onScaleChange = onScaleChange || (() => {});
+      this.scale = 1.0;
+      this.tx = 0;
+      this.ty = 0;
+      this.panoramic = false;
+      this.isDragging = false;
+      this.dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+      this.didDrag = false;
+
+      this._bind();
+    }
+
+    _bind() {
+      this.viewport.addEventListener("pointerdown", (e) => {
+        if (!this.panoramic) return;
+        if (e.button !== 0) return;
+        if (e.target.closest("button, a, input, select")) return;
+        this.isDragging = true;
+        this.didDrag = false;
+        this.dragStart = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty };
+        this.viewport.classList.add("is-dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!this.isDragging) return;
+        const dx = e.clientX - this.dragStart.x;
+        const dy = e.clientY - this.dragStart.y;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) this.didDrag = true;
+        this.tx = Math.min(80, this.dragStart.tx + dx);
+        this.ty = Math.min(80, this.dragStart.ty + dy);
+        this._applyTransform();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.viewport.classList.remove("is-dragging");
+      });
+
+      // Ctrl + Wheel zoom across gallery wall
+      this.viewport.addEventListener(
+        "wheel",
+        (e) => {
+          if (document.body.classList.contains("is-reader-open")) return;
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.08 : -0.08;
+            this.setScale(this.scale + delta);
+          } else if (this.panoramic) {
+            e.preventDefault();
+            this.tx = Math.min(80, this.tx - e.deltaX - (e.shiftKey ? e.deltaY : e.deltaY * 0.7));
+            this._applyTransform();
+          }
+        },
+        { passive: false }
+      );
+    }
+
+    setPanoramic(enabled) {
+      this.panoramic = Boolean(enabled);
+      this.viewport.classList.toggle("is-panoramic", this.panoramic);
+      this.tx = 0;
+      this.ty = 0;
+      this._applyTransform();
+    }
+
+    setScale(nextScale) {
+      const clamped = Math.max(0.6, Math.min(1.4, Number(nextScale.toFixed(2))));
+      this.scale = clamped;
+      if (!this.panoramic) {
+        this.tx = 0;
+        this.ty = 0;
+      }
+      this._applyTransform();
+      this.onScaleChange(this.scale);
+    }
+
+    reset() {
+      this.tx = 0;
+      this.ty = 0;
+      this.setScale(1.0);
+    }
+
+    _applyTransform() {
+      if (this.panoramic) {
+        this.canvas.style.transform = `translate3d(${this.tx}px, ${this.ty}px, 0) scale(${this.scale})`;
+        this.canvas.style.width = "";
+      } else {
+        if (Math.abs(this.scale - 1.0) < 0.005) {
+          this.canvas.style.transform = "";
+          this.canvas.style.width = "";
+        } else {
+          this.canvas.style.transform = `scale(${this.scale})`;
+          this.canvas.style.width = `${(100 / this.scale).toFixed(3)}%`;
+        }
+      }
+    }
+  }
+
+  ns.PanZoom = PanZoomController;
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- manager-modal.js ---
+/**
+ * Local Workflow Paper Manager Modal
+ * - Drag & drop local PDFs -> auto-renders Page 1 WebP + extracts metadata + persists PDF bytes in IndexedDB
+ * - Drag & drop papers.json -> replaces/updates exhibition wall immediately
+ * - Add / Edit / Reorder / Delete papers + Export papers.json + Reset to workspace papers.json
+ */
+(function (ns) {
+  "use strict";
+
+  class ManagerModalController {
+    constructor(elements, callbacks) {
+      this.el = elements;
+      this.callbacks = callbacks;
+      this.catalog = null;
+      this.selectedId = null;
+      this.pendingPdfBytes = null;
+      this.pendingCoverDataUrl = "";
+      this._bind();
+    }
+
+    _bind() {
+      const { el } = this;
+
+      el.closeBtn.addEventListener("click", () => this.close());
+      el.backdrop.addEventListener("click", (e) => {
+        if (e.target === el.backdrop) this.close();
+      });
+
+      el.newPaperBtn.addEventListener("click", () => this._startNewPaper());
+      el.exportJsonBtn.addEventListener("click", () => {
+        ns.Data.exportCatalogJson(this.catalog);
+        this.callbacks.onToast("已导出最新 papers.json 备份");
+      });
+      el.importJsonBtn.addEventListener("click", () => el.jsonInput.click());
+      el.resetJsonBtn.addEventListener("click", async () => {
+        ns.Data.clearSavedCatalog();
+        const fresh = await ns.Data.fetchBaseJson();
+        this.callbacks.onCatalogChange(fresh);
+        this.catalog = fresh;
+        this.selectedId = fresh.papers[0] ? fresh.papers[0].id : null;
+        this._renderList();
+        this._populateForm();
+        this.callbacks.onToast("已恢复默认 papers.json 数据");
+      });
+
+      el.jsonInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        await this.importJsonFile(file);
+        el.jsonInput.value = "";
+      });
+
+      // PDF Dropzone inside Manager
+      el.pdfDropzone.addEventListener("click", () => el.pdfInput.click());
+      el.pdfInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        await this.handlePdfFile(file, false);
+        el.pdfInput.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        el.pdfDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.pdfDropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        el.pdfDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.pdfDropzone.classList.remove("is-dragover");
+        });
+      });
+      el.pdfDropzone.addEventListener("drop", async (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        if (file.name.toLowerCase().endsWith(".json")) {
+          await this.importJsonFile(file);
+        } else if (file.name.toLowerCase().endsWith(".pdf")) {
+          await this.handlePdfFile(file, false);
+        }
+      });
+
+      el.form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await this._saveCurrentForm();
+      });
+
+      el.deleteBtn.addEventListener("click", async () => {
+        if (!this.selectedId) return;
+        const idx = this.catalog.papers.findIndex((p) => p.id === this.selectedId);
+        if (idx === -1) return;
+        const [removed] = this.catalog.papers.splice(idx, 1);
+        await ns.Data.deletePdfBytes(removed.id);
+        ns.PdfEngine.invalidateCache(removed.id);
+        ns.Data.saveCatalog(this.catalog);
+        this.callbacks.onCatalogChange(this.catalog);
+        this.selectedId = this.catalog.papers[0] ? this.catalog.papers[0].id : null;
+        this._renderList();
+        this._populateForm();
+        this.callbacks.onToast("已从展墙取下该论文");
+      });
+    }
+
+    open(catalog, startNew) {
+      this.catalog = ns.Data.normalizeCatalog(catalog);
+      this.pendingPdfBytes = null;
+      this.pendingCoverDataUrl = "";
+      this.el.backdrop.classList.add("is-open");
+      this.el.backdrop.setAttribute("aria-hidden", "false");
+
+      if (startNew || !this.catalog.papers.length) {
+        this._startNewPaper();
+      } else {
+        this.selectedId = this.catalog.papers[0].id;
+        this._renderList();
+        this._populateForm();
+      }
+    }
+
+    close() {
+      this.el.backdrop.classList.remove("is-open");
+      this.el.backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    async importJsonFile(file) {
+      try {
+        const text = await file.text();
+        const parsed = ns.Data.normalizeCatalog(JSON.parse(text));
+        ns.Data.saveCatalog(parsed);
+        this.catalog = parsed;
+        this.callbacks.onCatalogChange(parsed);
+        this.selectedId = parsed.papers[0] ? parsed.papers[0].id : null;
+        this._renderList();
+        this._populateForm();
+        this.callbacks.onToast(`已导入 ${parsed.papers.length} 篇论文并刷新展墙`);
+      } catch (_err) {
+        this.callbacks.onToast("JSON 解析失败，请检查文件格式");
+      }
+    }
+
+    /**
+     * Ingest a dropped PDF file: render page 1 via pdf.js, auto-extract metadata,
+     * and optionally hang it directly onto the wall (when dropped onto main wall).
+     */
+    async handlePdfFile(file, autoCommitToWall) {
+      this.callbacks.onToast(`正在解析 ${file.name} 并渲染高精度首页…`);
+      try {
+        const result = await ns.PdfEngine.ingestPdfFile(file);
+        const s = result.suggested;
+
+        if (autoCommitToWall) {
+          const id = `paper-${s.year}-${Date.now().toString(36).slice(-4)}`;
+          await ns.Data.savePdfBytes(id, result.arrayBuffer);
+          const newPaper = ns.Data.normalizePaper({
+            id,
+            title: s.title,
+            authors: s.authors,
+            journal: "Uploaded PDF Manuscript",
+            publisher: s.publisher,
+            year: s.year,
+            pages: s.pages,
+            doi: s.doi,
+            keywords: s.keywords,
+            abstract: s.abstract,
+            firstPageImg: result.firstPageImg,
+            hasLocalPdfBlob: true,
+            badges: [{ text: "NEW PDF", tone: "sage", position: "top-right" }],
+          });
+          this.catalog.papers.unshift(newPaper);
+          ns.Data.saveCatalog(this.catalog);
+          this.callbacks.onCatalogChange(this.catalog);
+          this.callbacks.onToast(`已挂上展墙：${newPaper.title.slice(0, 36)}…`);
+          return;
+        }
+
+        // Fill form in Manager Modal
+        this.pendingPdfBytes = result.arrayBuffer;
+        this.pendingCoverDataUrl = result.firstPageImg;
+        const f = this.el.form;
+        if (!f.title.value.trim() || this.selectedId === null) f.title.value = s.title;
+        if (!f.authors.value.trim() || this.selectedId === null) f.authors.value = s.authors.join(", ");
+        if (!f.year.value.trim() || this.selectedId === null) f.year.value = String(s.year);
+        if (!f.doi.value.trim() && s.doi) f.doi.value = s.doi;
+        if (!f.publisher.value.trim() && s.publisher) f.publisher.value = s.publisher;
+        if (!f.abstract.value.trim() && s.abstract) f.abstract.value = s.abstract;
+        if (!f.keywords.value.trim() && s.keywords.length) f.keywords.value = s.keywords.join(", ");
+        this.el.pdfStatus.textContent = `已就绪：${file.name}（${result.numPages} 页，首页已渲染为 WebP）`;
+        this.callbacks.onToast("PDF 首页渲染完成，点击保存即可挂上展墙");
+      } catch (err) {
+        this.callbacks.onToast(`PDF 解析失败：${err.message || err}`);
+      }
+    }
+
+    _startNewPaper() {
+      this.selectedId = null;
+      this.pendingPdfBytes = null;
+      this.pendingCoverDataUrl = "";
+      this._renderList();
+      this.el.form.reset();
+      this.el.form.year.value = String(new Date().getFullYear());
+      this.el.form.badgeTone.value = "terracotta";
+      this.el.pdfStatus.textContent = "拖拽 PDF 到此处（自动渲染首页并支持全文阅读），或留空使用仿真排版模板";
+      this.el.deleteBtn.style.display = "none";
+    }
+
+    _renderList() {
+      const esc = ns.WallRenderer.escapeHtml;
+      this.el.paperList.innerHTML = this.catalog.papers
+        .map(
+          (p, idx) => `
+          <div class="manager-paper-row${p.id === this.selectedId ? " is-selected" : ""}" data-id="${esc(p.id)}">
+            <div class="manager-paper-row-info">
+              <div class="manager-paper-row-title">${esc(p.title)}</div>
+              <div class="manager-paper-row-sub">${esc(p.year)} · ${esc(p.journal)}</div>
+            </div>
+            <div class="manager-paper-row-actions">
+              <button type="button" class="manager-mini-btn" data-move="up" data-idx="${idx}" title="上移">↑</button>
+              <button type="button" class="manager-mini-btn" data-move="down" data-idx="${idx}" title="下移">↓</button>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      this.el.paperList.querySelectorAll(".manager-paper-row").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          const moveBtn = e.target.closest("[data-move]");
+          if (moveBtn) {
+            e.stopPropagation();
+            const idx = Number(moveBtn.dataset.idx);
+            const dir = moveBtn.dataset.move === "up" ? -1 : 1;
+            const target = idx + dir;
+            if (target >= 0 && target < this.catalog.papers.length) {
+              const arr = this.catalog.papers;
+              [arr[idx], arr[target]] = [arr[target], arr[idx]];
+              ns.Data.saveCatalog(this.catalog);
+              this.callbacks.onCatalogChange(this.catalog);
+              this._renderList();
+            }
+            return;
+          }
+          this.selectedId = row.dataset.id;
+          this.pendingPdfBytes = null;
+          this.pendingCoverDataUrl = "";
+          this._renderList();
+          this._populateForm();
+        });
+      });
+    }
+
+    _populateForm() {
+      const f = this.el.form;
+      const paper = this.catalog.papers.find((p) => p.id === this.selectedId);
+      if (!paper) {
+        this._startNewPaper();
+        return;
+      }
+
+      f.title.value = paper.title;
+      f.authors.value = (paper.authors || []).join(", ");
+      f.journal.value = paper.journal;
+      f.publisher.value = paper.publisher;
+      f.year.value = String(paper.year);
+      f.volume.value = paper.volume;
+      f.partition.value = paper.partition;
+      f.impactFactor.value = paper.impactFactor;
+      f.doi.value = paper.doi;
+      f.badgeText.value = paper.badges[0] ? paper.badges[0].text : "";
+      f.badgeTone.value = paper.badges[0] ? paper.badges[0].tone : "terracotta";
+      f.keywords.value = (paper.keywords || []).join(", ");
+      f.abstract.value = paper.abstract;
+
+      this.el.pdfStatus.textContent = paper.hasLocalPdfBlob
+        ? "已关联本地浏览器缓存 PDF（支持多页精读）"
+        : paper.pdfUrl
+          ? `已关联 PDF：${paper.pdfUrl}`
+          : "当前未上传 PDF（展墙将使用高仿真学术排版模板展示）";
+      this.el.deleteBtn.style.display = "";
+    }
+
+    async _saveCurrentForm() {
+      const f = this.el.form;
+      const existing = this.catalog.papers.find((p) => p.id === this.selectedId);
+      const id = existing ? existing.id : `paper-${f.year.value || "2026"}-${Date.now().toString(36).slice(-4)}`;
+
+      let hasLocalPdfBlob = existing ? existing.hasLocalPdfBlob : false;
+      let firstPageImg = existing ? existing.firstPageImg : "";
+
+      if (this.pendingPdfBytes) {
+        await ns.Data.savePdfBytes(id, this.pendingPdfBytes);
+        ns.PdfEngine.invalidateCache(id);
+        hasLocalPdfBlob = true;
+      }
+      if (this.pendingCoverDataUrl) {
+        firstPageImg = this.pendingCoverDataUrl;
+      }
+
+      const badgeText = f.badgeText.value.trim();
+      const updated = ns.Data.normalizePaper({
+        ...(existing || {}),
+        id,
+        title: f.title.value.trim() || "Untitled Manuscript",
+        authors: f.authors.value,
+        journal: f.journal.value.trim() || "Preprint",
+        publisher: f.publisher.value.trim(),
+        year: Number(f.year.value) || new Date().getFullYear(),
+        volume: f.volume.value.trim(),
+        partition: f.partition.value.trim(),
+        impactFactor: f.impactFactor.value.trim(),
+        doi: f.doi.value.trim(),
+        keywords: f.keywords.value,
+        abstract: f.abstract.value.trim(),
+        badges: badgeText
+          ? [{ text: badgeText, tone: f.badgeTone.value || "terracotta", position: "top-right" }]
+          : [],
+        hasLocalPdfBlob,
+        firstPageImg,
+      });
+
+      if (existing) {
+        const idx = this.catalog.papers.findIndex((p) => p.id === existing.id);
+        this.catalog.papers[idx] = updated;
+      } else {
+        this.catalog.papers.unshift(updated);
+      }
+
+      this.selectedId = updated.id;
+      this.pendingPdfBytes = null;
+      this.pendingCoverDataUrl = "";
+      ns.Data.saveCatalog(this.catalog);
+      this.callbacks.onCatalogChange(this.catalog);
+      this._renderList();
+      this._populateForm();
+      this.callbacks.onToast("论文信息已保存并同步至展墙");
+    }
+  }
+
+  ns.ManagerModal = ManagerModalController;
+})(window.PaperWall = window.PaperWall || {});
+
+
+// --- app.js ---
+/**
+ * Main Application Orchestrator for the Realistic Exhibition Paper Wall.
+ */
+(function (ns) {
+  "use strict";
+
+  let catalog = null;
+  const state = {
+    query: "",
+    yearFilter: "all",
+    partitionFilter: "all",
+    lightingMode: "gallery-warm",
+    layoutMode: "continuous",
+    panoramic: false,
+    cleanMode: false,
+  };
+
+  let panZoom = null;
+  let reader = null;
+  let manager = null;
+  let toastTimer = null;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function showToast(message) {
+    const el = $("gallery-toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2600);
+  }
+
+  function getFilteredPapers() {
+    if (!catalog) return [];
+    const q = state.query.trim().toLowerCase();
+    return catalog.papers.filter((p) => {
+      if (state.yearFilter !== "all" && String(p.year) !== state.yearFilter) return false;
+      if (state.partitionFilter !== "all") {
+        const hay = `${p.partition} ${p.journal} ${(p.badges || []).map((b) => b.text).join(" ")}`.toLowerCase();
+        if (!hay.includes(state.partitionFilter.toLowerCase())) return false;
+      }
+      if (q) {
+        const hay = [
+          p.title,
+          (p.authors || []).join(" "),
+          p.journal,
+          p.publisher,
+          p.year,
+          p.doi,
+          p.partition,
+          (p.keywords || []).join(" "),
+          p.abstract,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function populateFilterOptions() {
+    const yearSelect = $("filter-year");
+    const partSelect = $("filter-partition");
+    const prevYear = yearSelect.value;
+    const prevPart = partSelect.value;
+
+    const years = Array.from(new Set(catalog.papers.map((p) => String(p.year)).filter(Boolean))).sort(
+      (a, b) => Number(b) - Number(a)
+    );
+    yearSelect.innerHTML =
+      `<option value="all">全部年份</option>` +
+      years.map((y) => `<option value="${y}">${y}</option>`).join("");
+    yearSelect.value = years.includes(prevYear) ? prevYear : "all";
+    state.yearFilter = yearSelect.value;
+
+    const journalsOrParts = Array.from(
+      new Set(
+        catalog.papers
+          .flatMap((p) => [p.partition, p.journal])
+          .map((s) => String(s || "").trim())
+          .filter(Boolean)
+      )
+    );
+    partSelect.innerHTML =
+      `<option value="all">全部期刊 / 分区</option>` +
+      journalsOrParts
+        .map((val) => `<option value="${ns.WallRenderer.escapeHtml(val)}">${ns.WallRenderer.escapeHtml(val)}</option>`)
+        .join("");
+    partSelect.value = journalsOrParts.includes(prevPart) ? prevPart : "all";
+    state.partitionFilter = partSelect.value;
+  }
+
+  function applyAtmosphereAndChrome() {
+    document.documentElement.setAttribute("data-lighting", state.lightingMode);
+    document.body.classList.toggle("is-clean-mode", state.cleanMode);
+
+    const lightBtn = $("toggle-lighting");
+    lightBtn.textContent = state.lightingMode === "gallery-warm" ? "暖光美术馆" : "日光展厅";
+    lightBtn.classList.toggle("is-active", state.lightingMode === "daylight-museum");
+
+    const groupBtn = $("toggle-grouping");
+    groupBtn.textContent = state.layoutMode === "year-grouped" ? "年份分轨" : "连续导轨";
+    groupBtn.classList.toggle("is-active", state.layoutMode === "year-grouped");
+
+    const panoBtn = $("toggle-panoramic");
+    panoBtn.classList.toggle("is-active", state.panoramic);
+
+    $("curatorial-title").textContent = catalog.galleryTitle;
+    $("curatorial-kicker").textContent = catalog.gallerySubtitle || "Exhibition Wall";
+  }
+
+  function renderGallery() {
+    const filtered = getFilteredPapers();
+    const hasFilter =
+      Boolean(state.query.trim()) || state.yearFilter !== "all" || state.partitionFilter !== "all";
+
+    const info = ns.WallRenderer.renderWall($("exhibition-rails"), filtered, {
+      viewportWidth: window.innerWidth,
+      layoutMode: state.layoutMode,
+      panoramic: state.panoramic,
+      showAddSlot: !hasFilter,
+      hasActiveFilter: hasFilter,
+    });
+
+    $("stat-count").textContent = `${filtered.length} / ${catalog.papers.length} WORKS`;
+    $("stat-rails").textContent = `${info.railCount} ${info.railCount > 1 ? "RAILS" : "RAIL"}`;
+  }
+
+  function bindWallInteractions() {
+    // Event delegation for clicking hung papers, add-slot, or filter reset
+    $("exhibition-rails").addEventListener("click", (e) => {
+      if (panZoom && panZoom.didDrag) {
+        panZoom.didDrag = false;
+        return;
+      }
+
+      const openBtn = e.target.closest('[data-action="open-paper"]');
+      if (openBtn) {
+        const paperId = openBtn.dataset.paperId;
+        const paper = catalog.papers.find((p) => p.id === paperId);
+        if (paper) {
+          reader.open(paper, openBtn, catalog.owner);
+        }
+        return;
+      }
+
+      const addBtn = e.target.closest('[data-action="open-manager-add"]');
+      if (addBtn) {
+        manager.open(catalog, true);
+        return;
+      }
+
+      const resetBtn = e.target.closest('[data-action="reset-filters"]');
+      if (resetBtn) {
+        state.query = "";
+        state.yearFilter = "all";
+        state.partitionFilter = "all";
+        $("search-input").value = "";
+        $("filter-year").value = "all";
+        $("filter-partition").value = "all";
+        renderGallery();
+      }
+    });
+
+    // Floating Capsule Controls
+    $("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderGallery();
+    });
+
+    $("filter-year").addEventListener("change", (e) => {
+      state.yearFilter = e.target.value;
+      renderGallery();
+    });
+
+    $("filter-partition").addEventListener("change", (e) => {
+      state.partitionFilter = e.target.value;
+      renderGallery();
+    });
+
+    $("zoom-slider").addEventListener("input", (e) => {
+      const val = Number(e.target.value) / 100;
+      panZoom.setScale(val);
+    });
+
+    $("toggle-lighting").addEventListener("click", () => {
+      state.lightingMode =
+        state.lightingMode === "gallery-warm" ? "daylight-museum" : "gallery-warm";
+      catalog.lightingMode = state.lightingMode;
+      ns.Data.saveCatalog(catalog);
+      applyAtmosphereAndChrome();
+      showToast(state.lightingMode === "gallery-warm" ? "已切换：暖光美术馆（4300K）" : "已切换：日光展厅（5400K）");
+    });
+
+    $("toggle-grouping").addEventListener("click", () => {
+      state.layoutMode = state.layoutMode === "continuous" ? "year-grouped" : "continuous";
+      catalog.layoutMode = state.layoutMode;
+      ns.Data.saveCatalog(catalog);
+      applyAtmosphereAndChrome();
+      renderGallery();
+    });
+
+    $("toggle-panoramic").addEventListener("click", () => {
+      state.panoramic = !state.panoramic;
+      panZoom.setPanoramic(state.panoramic);
+      applyAtmosphereAndChrome();
+      renderGallery();
+      showToast(state.panoramic ? "已进入全景横向漫游（按住拖拽平移 / Ctrl+滚轮缩放）" : "已返回标准纵向导轨视图");
+    });
+
+    $("open-manager").addEventListener("click", () => {
+      manager.open(catalog, false);
+    });
+
+    $("toggle-clean-mode").addEventListener("click", () => {
+      state.cleanMode = true;
+      applyAtmosphereAndChrome();
+    });
+
+    $("restore-clean-mode").addEventListener("click", () => {
+      state.cleanMode = false;
+      applyAtmosphereAndChrome();
+    });
+
+    // Global Drag & Drop for instant .pdf hanging or .json wall refresh
+    let dragDepth = 0;
+    const curtain = $("wall-drop-curtain");
+
+    window.addEventListener("dragenter", (e) => {
+      if ($("manager-backdrop").classList.contains("is-open")) return;
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes("Files")) return;
+      e.preventDefault();
+      dragDepth += 1;
+      curtain.classList.add("is-visible");
+    });
+
+    window.addEventListener("dragover", (e) => {
+      if ($("manager-backdrop").classList.contains("is-open")) return;
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes("Files")) return;
+      e.preventDefault();
+    });
+
+    window.addEventListener("dragleave", () => {
+      if (dragDepth > 0) dragDepth -= 1;
+      if (dragDepth === 0) curtain.classList.remove("is-visible");
+    });
+
+    window.addEventListener("drop", async (e) => {
+      if ($("manager-backdrop").classList.contains("is-open")) return;
+      dragDepth = 0;
+      curtain.classList.remove("is-visible");
+      const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+      if (!files.length) return;
+      e.preventDefault();
+
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith(".json")) {
+          manager.catalog = catalog;
+          await manager.importJsonFile(file);
+        } else if (lower.endsWith(".pdf")) {
+          manager.catalog = catalog;
+          await manager.handlePdfFile(file, true);
+        }
+      }
+    });
+
+    // Debounced responsive rail recalculation
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => renderGallery(), 120);
+    });
+  }
+
+  async function init() {
+    catalog = await ns.Data.loadCatalog();
+    state.lightingMode = catalog.lightingMode || "gallery-warm";
+    state.layoutMode = catalog.layoutMode || "continuous";
+
+    panZoom = new ns.PanZoom($("gallery-viewport"), $("gallery-canvas"), (scale) => {
+      const pct = Math.round(scale * 100);
+      $("zoom-slider").value = String(pct);
+      $("zoom-readout").textContent = `${pct}%`;
+    });
+
+    reader = new ns.ReaderModal(
+      {
+        overlay: $("reader-overlay"),
+        shell: $("reader-shell"),
+        stage: $("reader-stage"),
+        thumbs: $("reader-thumbs"),
+        pagesViewport: $("reader-pages-viewport"),
+        loupe: $("reader-loupe"),
+        loupeCanvas: $("reader-loupe-canvas"),
+        closeBtn: $("dossier-close-btn"),
+        toolbarCloseBtn: $("reader-toolbar-close"),
+        modeScrollBtn: $("reader-mode-scroll"),
+        modeSingleBtn: $("reader-mode-single"),
+        thumbsToggleBtn: $("reader-toggle-thumbs"),
+        loupeToggleBtn: $("reader-toggle-loupe"),
+        focusToggleBtn: $("reader-toggle-focus"),
+        zoomOutBtn: $("reader-zoom-out"),
+        zoomInBtn: $("reader-zoom-in"),
+        zoomResetBtn: $("reader-zoom-reset"),
+        zoomReadout: $("reader-zoom-readout"),
+        prevPageBtn: $("reader-prev-page"),
+        nextPageBtn: $("reader-next-page"),
+        sidePrevBtn: $("reader-side-prev"),
+        sideNextBtn: $("reader-side-next"),
+        pageInput: $("reader-page-input"),
+        pageTotal: $("reader-page-total"),
+        dossierVenue: $("dossier-venue"),
+        dossierTitle: $("dossier-title"),
+        dossierAuthors: $("dossier-authors"),
+        dossierAffil: $("dossier-affiliation"),
+        dossierMetrics: $("dossier-metrics"),
+        doiLinkBtn: $("dossier-doi-link"),
+        pdfDownloadBtn: $("dossier-pdf-download"),
+        dossierHighlightsWrap: $("dossier-highlights-wrap"),
+        dossierHighlights: $("dossier-highlights"),
+        dossierAbstract: $("dossier-abstract"),
+        dossierKeywordsWrap: $("dossier-keywords-wrap"),
+        dossierKeywords: $("dossier-keywords"),
+        dossierDoiCard: $("dossier-doi-card"),
+        dossierDoiQr: $("dossier-doi-qr"),
+        dossierDoiText: $("dossier-doi-text"),
+        citationTabs: Array.from(document.querySelectorAll("[data-cite-style]")),
+        citationCopyBtn: $("citation-copy-btn"),
+        citationCode: $("citation-code"),
+      },
+      { onToast: showToast }
+    );
+
+    manager = new ns.ManagerModal(
+      {
+        backdrop: $("manager-backdrop"),
+        closeBtn: $("manager-close-btn"),
+        newPaperBtn: $("manager-new-paper"),
+        exportJsonBtn: $("manager-export-json"),
+        importJsonBtn: $("manager-import-json"),
+        resetJsonBtn: $("manager-reset-json"),
+        jsonInput: $("manager-json-input"),
+        pdfDropzone: $("manager-pdf-dropzone"),
+        pdfInput: $("manager-pdf-input"),
+        pdfStatus: $("manager-pdf-status"),
+        paperList: $("manager-paper-list"),
+        form: $("manager-paper-form"),
+        deleteBtn: $("manager-delete-paper"),
+      },
+      {
+        onCatalogChange: (nextCatalog) => {
+          catalog = nextCatalog;
+          populateFilterOptions();
+          applyAtmosphereAndChrome();
+          renderGallery();
+        },
+        onToast: showToast,
+      }
+    );
+
+    populateFilterOptions();
+    applyAtmosphereAndChrome();
+    bindWallInteractions();
+    renderGallery();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})(window.PaperWall = window.PaperWall || {});
+
+  </script>
+</body>
+</html>

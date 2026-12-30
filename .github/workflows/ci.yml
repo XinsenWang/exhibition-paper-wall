@@ -1,0 +1,30 @@
+name: CI — Lint & Asset Integrity
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install toolchain dependencies
+        run: pip install numpy pillow pymupdf pytest ruff
+
+      - name: Lint Python tooling and tests
+        run: ruff check gallery.py tests
+
+      - name: Verify consolidated build and assets
+        run: |
+          python gallery.py build
+          pytest -v tests/test_assets_and_data.py

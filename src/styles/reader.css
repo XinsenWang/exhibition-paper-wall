@@ -1,0 +1,778 @@
+/* ==========================================================================
+   Silky FLIP Take-Down Choreography & Archival PDF Reader Stage
+   ========================================================================== */
+
+/* Floating Clone Used for GPU-Composited FLIP Lift-Off & Re-Clip Return */
+.flip-flying-sheet {
+  position: fixed;
+  z-index: 620;
+  margin: 0;
+  pointer-events: none;
+  background: var(--paper-base);
+  overflow: hidden;
+  box-shadow:
+    0 24px 64px -10px rgba(10, 8, 6, 0.52),
+    0 8px 20px rgba(10, 8, 6, 0.26);
+  will-change: transform, opacity;
+  transform-origin: top left;
+}
+
+.flip-flying-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Main Reader Modal Backdrop */
+.reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-reader);
+  display: flex;
+  background: rgba(20, 18, 16, 0.78);
+  backdrop-filter: blur(18px) saturate(110%);
+  -webkit-backdrop-filter: blur(18px) saturate(110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s var(--ease-flip-in);
+}
+
+.reader-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reader-shell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Left Side: Interactive Archival Reading Desk */
+.reader-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 8%, rgba(255, 248, 234, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(28, 26, 23, 0.58) 0%, rgba(18, 16, 14, 0.72) 100%);
+  overflow: hidden;
+}
+
+/* Floating Top Reader Control Bar */
+.reader-toolbar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(26, 24, 21, 0.76);
+  border-bottom: 1px solid rgba(255, 252, 246, 0.10);
+  color: #f4f1ea;
+  transform: translateY(-16px);
+  opacity: 0;
+  transition: transform 0.44s var(--ease-flip-in) 0.12s, opacity 0.36s ease 0.12s;
+}
+
+.reader-overlay.is-settled .reader-toolbar {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.reader-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 252, 246, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #efeae0;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.reader-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 252, 246, 0.26);
+}
+
+.reader-btn.is-active {
+  background: rgba(235, 224, 206, 0.22);
+  border-color: rgba(235, 224, 206, 0.48);
+  color: #ffffff;
+}
+
+.reader-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.reader-btn--icon {
+  width: 32px;
+  padding: 0;
+}
+
+.reader-page-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.86);
+  padding: 0 6px;
+}
+
+.reader-page-input {
+  width: 44px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 252, 246, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.reader-zoom-readout {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(244, 241, 234, 0.85);
+}
+
+.reader-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 252, 246, 0.14);
+  margin: 0 4px;
+}
+
+/* Main Body Inside Reader Stage: Optional Thumbnails + Page Viewport */
+.reader-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Collapsible Thumbnail Strip */
+.reader-thumbs {
+  width: 144px;
+  flex: 0 0 144px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 12px 28px;
+  background: rgba(16, 15, 13, 0.56);
+  border-right: 1px solid rgba(255, 252, 246, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: width 0.3s var(--ease-flip-in), flex-basis 0.3s var(--ease-flip-in), padding 0.3s ease, opacity 0.25s ease;
+}
+
+.reader-thumbs.is-collapsed {
+  width: 0;
+  flex-basis: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-right-color: transparent;
+  overflow: hidden;
+}
+
+.reader-thumb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(240, 236, 228, 0.72);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.reader-thumb-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reader-thumb-item.is-active {
+  border-color: rgba(226, 197, 158, 0.78);
+  background: rgba(226, 197, 158, 0.14);
+  color: #ffffff;
+}
+
+.reader-thumb-canvas {
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  background: #f8f6f2;
+  border-radius: 1px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+  display: block;
+}
+
+.reader-thumb-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+/* Scrollable Archival PDF Pages Viewport */
+.reader-pages-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  overflow: auto;
+  padding: 30px 36px 72px;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.reader-pages-viewport.is-hidden-for-flip {
+  visibility: hidden;
+}
+
+/* Single-page mode centers smoothly with subtle turn animation */
+.reader-pages-viewport.is-single-mode {
+  justify-content: flex-start;
+}
+
+.reader-page-frame {
+  position: relative;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.56),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease-flip-in), opacity 0.28s ease;
+}
+
+.reader-page-frame.is-entering {
+  animation: pageTurnIn 0.34s var(--ease-flip-in) both;
+}
+
+@keyframes pageTurnIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reader-page-canvas,
+.reader-page-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reader-page-preview {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: top center;
+  transition: opacity 0.3s ease;
+}
+
+.reader-page-preview.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle paper tooth in reader mode for warm museum continuity */
+.reader-page-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("../../assets/textures/paper-grain.webp");
+  background-size: 420px 420px;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.reader-page-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(24, 22, 20, 0.55);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.reader-page-skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(120deg, #faf8f4 30%, #f1ede5 50%, #faf8f4 70%);
+  background-size: 220% 100%;
+  animation: skeletonSweep 1.6s ease-in-out infinite;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@keyframes skeletonSweep {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Interactive High-Res Magnifier Loupe */
+.reader-loupe {
+  position: fixed;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 252, 246, 0.86);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(24, 22, 20, 0.25);
+  pointer-events: none;
+  z-index: 640;
+  overflow: hidden;
+  display: none;
+  background: #ffffff;
+}
+
+.reader-loupe.is-visible {
+  display: block;
+}
+
+.reader-loupe canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating Page Prev/Next Side Handles in Single-Page Mode */
+.reader-side-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 42px;
+  height: 68px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 252, 246, 0.14);
+  background: rgba(24, 22, 20, 0.52);
+  color: #f4f1ea;
+  display: none;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.reader-stage.is-single-mode .reader-side-nav {
+  display: grid;
+}
+
+.reader-side-nav:hover:not(:disabled) {
+  background: rgba(24, 22, 20, 0.82);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.reader-side-nav:disabled {
+  opacity: 0.22;
+  cursor: not-allowed;
+}
+
+.reader-side-nav--prev { left: 16px; }
+.reader-side-nav--next { right: 16px; }
+
+/* ==========================================================================
+   Right Side: Minimalist White Archival Academic Dossier Drawer
+   ========================================================================== */
+.reader-dossier {
+  width: 430px;
+  flex: 0 0 430px;
+  height: 100%;
+  background: #fdfcf9;
+  color: var(--ink-primary);
+  border-left: 1px solid rgba(28, 25, 20, 0.10);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(36px);
+  opacity: 0;
+  transition:
+    transform 0.48s var(--ease-flip-in) 0.14s,
+    opacity 0.4s ease 0.14s,
+    width 0.36s var(--ease-flip-in),
+    flex-basis 0.36s var(--ease-flip-in);
+}
+
+.reader-overlay.is-settled .reader-dossier {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.reader-shell.is-focus-read .reader-dossier {
+  width: 0;
+  flex-basis: 0;
+  opacity: 0;
+  border-left-color: transparent;
+  pointer-events: none;
+}
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(28, 25, 20, 0.08);
+  background: rgba(248, 246, 241, 0.72);
+}
+
+.dossier-venue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.dossier-venue-chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dossier-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(28, 25, 20, 0.14);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dossier-close-btn:hover {
+  background: #f2efe9;
+  border-color: rgba(28, 25, 20, 0.28);
+}
+
+.dossier-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 24px 26px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dossier-title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.24;
+  margin: 0;
+  color: #161513;
+}
+
+.dossier-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.dossier-author-self {
+  color: var(--ink-primary);
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--accent-bronze);
+  padding-bottom: 1px;
+}
+
+.dossier-author-corr {
+  color: var(--accent-bronze);
+  font-weight: 600;
+}
+
+.dossier-affiliation {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: -10px 0 0;
+  line-height: 1.45;
+}
+
+/* Metrics Grid */
+.dossier-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dossier-metric-card {
+  padding: 10px 12px;
+  background: #f6f4ef;
+  border: 1px solid rgba(28, 25, 20, 0.07);
+  border-radius: 5px;
+}
+
+.dossier-metric-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.dossier-metric-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* Primary Action Buttons */
+.dossier-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.dossier-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(28, 25, 20, 0.15);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dossier-action-btn:hover {
+  background: #f4f1ea;
+  border-color: rgba(28, 25, 20, 0.3);
+  transform: translateY(-1px);
+}
+
+.dossier-action-btn--primary {
+  background: #1f1d1a;
+  color: #faf8f3;
+  border-color: #1f1d1a;
+}
+
+.dossier-action-btn--primary:hover {
+  background: #33302b;
+  border-color: #33302b;
+}
+
+/* Section Labels inside Dossier */
+.dossier-section-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+
+/* Research Highlights */
+.dossier-highlights {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #2f2c28;
+}
+
+.dossier-abstract {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.68;
+  color: #35322d;
+  text-align: justify;
+}
+
+.dossier-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dossier-keyword-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3f0e9;
+  border: 1px solid rgba(28, 25, 20, 0.08);
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+/* Citation Formatter Box (BibTeX / APA / GB/T 7714) */
+.citation-box {
+  background: #f5f3ee;
+  border: 1px solid rgba(28, 25, 20, 0.10);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.citation-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(28, 25, 20, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.citation-tab-group {
+  display: flex;
+  gap: 4px;
+}
+
+.citation-tab {
+  padding: 4px 9px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.citation-tab.is-active {
+  background: #1f1d1a;
+  color: #faf8f3;
+}
+
+.citation-copy-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(28, 25, 20, 0.16);
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.citation-copy-btn:hover {
+  background: #ece8df;
+}
+
+.citation-code {
+  margin: 0;
+  padding: 12px 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: #272420;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+/* DOI QR Strip inside Dossier */
+.dossier-doi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #f6f4ef;
+  border: 1px solid rgba(28, 25, 20, 0.08);
+  border-radius: 6px;
+}
+
+.dossier-doi-qr {
+  width: 62px;
+  height: 62px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 20, 0.10);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dossier-doi-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dossier-doi-text {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  word-break: break-all;
+}
+
+@media (max-width: 980px) {
+  .reader-shell {
+    flex-direction: column;
+  }
+
+  .reader-dossier {
+    width: 100%;
+    flex: 0 0 42vh;
+    border-left: none;
+    border-top: 1px solid rgba(28, 25, 20, 0.12);
+    transform: translateY(24px);
+  }
+
+  .reader-shell.is-focus-read .reader-dossier {
+    width: 100%;
+    height: 0;
+    flex-basis: 0;
+  }
+
+  .reader-thumbs {
+    display: none;
+  }
+}

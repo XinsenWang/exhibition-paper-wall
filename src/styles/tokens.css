@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Exhibition Paper Wall — Design Tokens & Lighting Atmospheres
+   7-Layer Physical Space Architecture (Layers 0 through 6)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Spatial Architecture */
+  --concrete-width: 96px;
+  --rail-gap-y: 78px;
+  --rail-padding-x: 44px;
+  --paper-gap-x: 42px;
+  --wall-scale: 1;
+
+  /* Unified 75-deg Top-Front Track Spotlight Shadow Vector (down + slight right) */
+  --shadow-dir-x: 2px;
+  --shadow-dir-y: 10px;
+
+  /* Lighting Palette — Default: Gallery Warm (4300K) */
+  --wall-base-tint: #efece6;
+  --concrete-base-tint: #aaa8a2;
+  --spot-color-core: rgba(255, 246, 228, 0.24);
+  --spot-color-mid: rgba(255, 241, 214, 0.10);
+  --ambient-top-glow: rgba(255, 248, 232, 0.22);
+  --ambient-bottom-vignette: rgba(36, 30, 22, 0.16);
+  --ambient-side-vignette: rgba(32, 27, 21, 0.08);
+  --wall-tint-overlay: rgba(255, 241, 218, 0.07);
+
+  /* Materials & Ink */
+  --ink-primary: #1c1b19;
+  --ink-secondary: #534f49;
+  --ink-muted: #847e75;
+  --cardstock-bg: #fcfbf8;
+  --cardstock-border: rgba(35, 31, 26, 0.12);
+  --paper-base: #fbfaf7;
+
+  /* Morandi Washi Tape Pigment Tokens (desaturated architectural palette) */
+  --washi-terracotta-bg: rgba(176, 94, 76, 0.90);
+  --washi-terracotta-ink: #fdf9f5;
+  --washi-ochre-bg: rgba(182, 146, 86, 0.90);
+  --washi-ochre-ink: #fdfbf5;
+  --washi-slate-bg: rgba(93, 117, 134, 0.90);
+  --washi-slate-ink: #f6f9fb;
+  --washi-sage-bg: rgba(104, 125, 105, 0.90);
+  --washi-sage-ink: #f7faf7;
+  --washi-plum-bg: rgba(126, 98, 116, 0.90);
+  --washi-plum-ink: #faf6f9;
+  --washi-charcoal-bg: rgba(58, 56, 53, 0.90);
+  --washi-charcoal-ink: #f6f5f2;
+
+  /* Frosted Glass Capsule Tokens */
+  --glass-bg: rgba(250, 248, 244, 0.78);
+  --glass-border: rgba(35, 31, 26, 0.11);
+  --glass-shadow: 0 14px 40px -10px rgba(22, 18, 14, 0.22), 0 2px 6px rgba(22, 18, 14, 0.08);
+  --glass-hover: rgba(35, 31, 26, 0.06);
+  --accent-bronze: #8e5a3b;
+  --accent-bronze-soft: rgba(142, 90, 59, 0.13);
+
+  /* Physical Easing Curves */
+  --ease-pendulum: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-flip-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Strict 7-Layer Z-Index Hierarchy */
+  --z-wall: 0;
+  --z-lighting: 10;
+  --z-cable: 20;
+  --z-paper: 30;
+  --z-clips: 40;
+  --z-plaque: 50;
+  --z-controls: 100;
+  --z-reader: 500;
+  --z-modal: 700;
+  --z-toast: 900;
+}
+
+/* Daylight Exhibition Hall Atmosphere (5400K crisp museum skylight) */
+[data-lighting="daylight-museum"] {
+  --wall-base-tint: #f3f3f1;
+  --spot-color-core: rgba(255, 255, 255, 0.28);
+  --spot-color-mid: rgba(240, 245, 252, 0.11);
+  --ambient-top-glow: rgba(252, 254, 255, 0.26);
+  --ambient-bottom-vignette: rgba(24, 28, 34, 0.11);
+  --ambient-side-vignette: rgba(24, 28, 34, 0.05);
+  --wall-tint-overlay: rgba(232, 241, 250, 0.08);
+  --glass-bg: rgba(252, 253, 255, 0.80);
+  --accent-bronze: #3f5c73;
+  --accent-bronze-soft: rgba(63, 92, 115, 0.12);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--wall-base-tint);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Responsive Concrete Column Width */
+@media (max-width: 1180px) {
+  :root {
+    --concrete-width: 74px;
+    --rail-padding-x: 30px;
+    --paper-gap-x: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --concrete-width: 48px;
+    --rail-padding-x: 18px;
+    --paper-gap-x: 20px;
+    --rail-gap-y: 58px;
+  }
+}

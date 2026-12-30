@@ -1,0 +1,32 @@
+[project]
+name = "exhibition-paper-wall"
+version = "1.0.0"
+description = "A photorealistic 7-layer physical architectural gallery wall for academic papers with silky FLIP PDF reading, scannable DOI QR plaques, and zero-backend GitHub Pages deployment."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pillow>=10.0",
+  "pymupdf>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+  "playwright>=1.45",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "RUF", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

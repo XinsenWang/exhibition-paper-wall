@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lighting="gallery-warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Published Research Archive — 实体展厅论文展示墙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!--__INLINE_STYLES__-->
+</head>
+<body>
+  <!-- Layer 1: Unified Overhead 75-deg Track Spotlight Lighting Field -->
+  <div class="lighting-overlay" aria-hidden="true"></div>
+
+  <!-- Layer 0..5: Physical Exhibition Space -->
+  <main id="gallery-viewport" class="gallery-viewport" aria-label="论文实体展厅墙">
+    <div id="gallery-canvas" class="gallery-canvas">
+      <!-- Layer 0b: Left Structural Fair-Faced Concrete Column (Shimizu Concrete) -->
+      <aside class="concrete-column" aria-hidden="true"></aside>
+
+      <!-- Subtle Architectural Wall Title Inscription -->
+      <header class="wall-curatorial-header">
+        <div class="curatorial-title-block">
+          <p id="curatorial-kicker" class="curatorial-kicker">Exhibition Wall · Research Archive</p>
+          <h1 id="curatorial-title" class="curatorial-title">Published Research Archive</h1>
+        </div>
+        <div class="curatorial-meta">
+          <span class="curatorial-stat-pill">
+            <span class="curatorial-stat-dot" aria-hidden="true"></span>
+            <span id="stat-count">1 / 1 WORKS</span>
+          </span>
+          <span class="curatorial-stat-pill" id="stat-rails">1 RAIL</span>
+        </div>
+      </header>
+
+      <!-- Layers 2–5: Horizontal Stainless Steel Rails, Clips, A4 Papers, Badges & Museum Plaques -->
+      <div id="exhibition-rails" class="exhibition-rails"></div>
+    </div>
+  </main>
+
+  <!-- Layer 6: Minimal Frosted Glass Floating Control Capsule -->
+  <nav class="floating-dock-anchor" aria-label="展厅控制栏">
+    <div class="floating-capsule">
+      <div class="dock-search-wrap">
+        <svg class="dock-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7.5" />
+          <path d="M20 20L16.4 16.4" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          class="dock-search-input"
+          type="search"
+          placeholder="检索标题 / 作者 / 期刊…"
+          aria-label="关键词检索论文"
+        />
+      </div>
+
+      <select id="filter-year" class="dock-select" aria-label="按年份筛选">
+        <option value="all">全部年份</option>
+      </select>
+
+      <select id="filter-partition" class="dock-select" aria-label="按期刊或分区筛选">
+        <option value="all">全部期刊 / 分区</option>
+      </select>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <div class="dock-zoom-group" title="缩放展墙视距（60% 全景俯瞰 ~ 140% 凑近细看）">
+        <input
+          id="zoom-slider"
+          class="dock-zoom-slider"
+          type="range"
+          min="60"
+          max="140"
+          step="5"
+          value="100"
+          aria-label="展墙缩放比例"
+        />
+        <span id="zoom-readout" class="dock-zoom-value">100%</span>
+      </div>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="toggle-grouping" type="button" class="dock-btn" title="切换连续瀑布导轨 / 按年份分轨">
+        连续导轨
+      </button>
+      <button id="toggle-panoramic" type="button" class="dock-btn" title="全景横向展墙拖拽漫游">
+        全景漫游
+      </button>
+      <button id="toggle-lighting" type="button" class="dock-btn" title="切换顶部射灯色温氛围">
+        暖光美术馆
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button id="open-manager" type="button" class="dock-btn dock-btn--accent">
+        管理 / 导入
+      </button>
+      <button id="toggle-clean-mode" type="button" class="dock-btn" title="折叠控制栏进入纯净展厅摄影模式">
+        纯净模式
+      </button>
+    </div>
+  </nav>
+
+  <!-- Pure Photography Mode Restore Pill -->
+  <button id="restore-clean-mode" type="button" class="clean-mode-restore">
+    退出纯净模式
+  </button>
+
+  <!-- Global Drag & Drop Curtain -->
+  <div id="wall-drop-curtain" class="wall-drop-curtain" aria-hidden="true">
+    <div class="wall-drop-card">
+      <h3>松手即可挂上展墙</h3>
+      <p>支持直接拖入正式版 .pdf（自动高精渲染首页并支持全文阅读）或 .json 展墙配置文件</p>
+    </div>
+  </div>
+
+  <!-- Silky FLIP Take-Down & Interactive Multi-Page PDF Reader Modal -->
+  <section
+    id="reader-overlay"
+    class="reader-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="论文精读视图"
+  >
+    <div id="reader-shell" class="reader-shell">
+      <!-- Left Reading Desk -->
+      <div id="reader-stage" class="reader-stage">
+        <div class="reader-toolbar">
+          <div class="reader-toolbar-group">
+            <button id="reader-toolbar-close" type="button" class="reader-btn" title="放回展墙 (Esc)">
+              ← 放回展墙
+            </button>
+            <span class="reader-divider" aria-hidden="true"></span>
+            <button id="reader-toggle-thumbs" type="button" class="reader-btn" title="切换页面缩略图导航">
+              缩略图
+            </button>
+            <button id="reader-mode-scroll" type="button" class="reader-btn is-active" title="连续纸页滚动阅读">
+              连续阅读
+            </button>
+            <button id="reader-mode-single" type="button" class="reader-btn" title="逐页丝滑翻页阅读">
+              单页翻阅
+            </button>
+          </div>
+
+          <div class="reader-toolbar-group">
+            <button id="reader-prev-page" type="button" class="reader-btn reader-btn--icon" title="上一页 (←)">‹</button>
+            <span class="reader-page-indicator">
+              <input id="reader-page-input" class="reader-page-input" type="text" inputmode="numeric" value="1" aria-label="当前页码" />
+              <span id="reader-page-total">/ 1</span>
+            </span>
+            <button id="reader-next-page" type="button" class="reader-btn reader-btn--icon" title="下一页 (→)">›</button>
+          </div>
+
+          <div class="reader-toolbar-group">
+            <button id="reader-zoom-out" type="button" class="reader-btn reader-btn--icon" title="缩小 (-)">−</button>
+            <button id="reader-zoom-reset" type="button" class="reader-btn" title="重置适配宽度 (0)">
+              <span id="reader-zoom-readout" class="reader-zoom-readout">100%</span>
+            </button>
+            <button id="reader-zoom-in" type="button" class="reader-btn reader-btn--icon" title="放大 (+)">+</button>
+            <span class="reader-divider" aria-hidden="true"></span>
+            <button id="reader-toggle-loupe" type="button" class="reader-btn" title="高清细节放大镜 (L)">
+              放大镜
+            </button>
+            <button id="reader-toggle-focus" type="button" class="reader-btn" title="收起侧栏进入沉浸阅读 (F)">
+              沉浸阅读
+            </button>
+          </div>
+        </div>
+
+        <div class="reader-body">
+          <aside id="reader-thumbs" class="reader-thumbs is-collapsed" aria-label="PDF 页面缩略图"></aside>
+          <div id="reader-pages-viewport" class="reader-pages-viewport" tabindex="0"></div>
+
+          <button id="reader-side-prev" type="button" class="reader-side-nav reader-side-nav--prev" aria-label="上一页">‹</button>
+          <button id="reader-side-next" type="button" class="reader-side-nav reader-side-nav--next" aria-label="下一页">›</button>
+        </div>
+      </div>
+
+      <!-- Right Minimalist White Archival Academic Dossier -->
+      <aside class="reader-dossier" aria-label="论文学术档案">
+        <div class="dossier-header">
+          <div id="dossier-venue" class="dossier-venue-chip"></div>
+          <button id="dossier-close-btn" type="button" class="dossier-close-btn" title="关闭并挂回钢丝 (Esc)">
+            挂回展墙 ✕
+          </button>
+        </div>
+
+        <div class="dossier-scroll">
+          <h2 id="dossier-title" class="dossier-title"></h2>
+          <div id="dossier-authors" class="dossier-authors"></div>
+          <p id="dossier-affiliation" class="dossier-affiliation"></p>
+
+          <div id="dossier-metrics" class="dossier-metrics"></div>
+
+          <div class="dossier-actions">
+            <a id="dossier-doi-link" class="dossier-action-btn dossier-action-btn--primary" href="#" target="_blank" rel="noopener noreferrer">
+              打开 DOI 原文 ↗
+            </a>
+            <a id="dossier-pdf-download" class="dossier-action-btn" href="#" download>
+              下载本地 PDF ↓
+            </a>
+          </div>
+
+          <div id="dossier-highlights-wrap">
+            <h3 class="dossier-section-title">Key Highlights</h3>
+            <ul id="dossier-highlights" class="dossier-highlights"></ul>
+          </div>
+
+          <div>
+            <h3 class="dossier-section-title">Abstract</h3>
+            <p id="dossier-abstract" class="dossier-abstract"></p>
+          </div>
+
+          <div id="dossier-keywords-wrap">
+            <h3 class="dossier-section-title">Keywords</h3>
+            <div id="dossier-keywords" class="dossier-keywords"></div>
+          </div>
+
+          <div>
+            <h3 class="dossier-section-title">Citation</h3>
+            <div class="citation-box">
+              <div class="citation-tabs">
+                <div class="citation-tab-group">
+                  <button type="button" class="citation-tab is-active" data-cite-style="bibtex">BibTeX</button>
+                  <button type="button" class="citation-tab" data-cite-style="apa">APA</button>
+                  <button type="button" class="citation-tab" data-cite-style="gbt">GB/T 7714</button>
+                </div>
+                <button id="citation-copy-btn" type="button" class="citation-copy-btn">复制引用</button>
+              </div>
+              <pre id="citation-code" class="citation-code"></pre>
+            </div>
+          </div>
+
+          <div id="dossier-doi-card" class="dossier-doi-card">
+            <div id="dossier-doi-qr" class="dossier-doi-qr"></div>
+            <div>
+              <div class="dossier-metric-label">Scannable DOI Archive</div>
+              <div id="dossier-doi-text" class="dossier-doi-text"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Interactive High-Res Magnifier Loupe -->
+    <div id="reader-loupe" class="reader-loupe" aria-hidden="true">
+      <canvas id="reader-loupe-canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Paper Manager & Local JSON/PDF Workflow Modal -->
+  <div id="manager-backdrop" class="manager-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="论文展墙管理">
+    <div class="manager-dialog">
+      <div class="manager-header">
+        <h2>展墙论文管理与本地工作流</h2>
+        <button id="manager-close-btn" type="button" class="dossier-close-btn">关闭 ✕</button>
+      </div>
+
+      <div class="manager-body">
+        <div class="manager-sidebar">
+          <div id="manager-pdf-dropzone" class="manager-dropzone">
+            <strong>拖入 PDF / JSON 文件</strong>
+            <span>PDF 将在本地自动 2x 渲染首页并缓存全文</span>
+          </div>
+          <input id="manager-pdf-input" type="file" accept=".pdf,application/pdf" hidden />
+          <input id="manager-json-input" type="file" accept=".json,application/json" hidden />
+
+          <button id="manager-new-paper" type="button" class="ui-btn ui-btn--primary">+ 新增空白论文</button>
+          <div id="manager-paper-list" class="manager-paper-list"></div>
+        </div>
+
+        <div class="manager-form-pane">
+          <p id="manager-pdf-status" style="margin:0 0 14px; font-size:12px; color:var(--accent-bronze); font-family:var(--font-mono);"></p>
+          <form id="manager-paper-form" class="manager-form-grid">
+            <div class="form-field form-field--full">
+              <label for="f-title">论文标题 Title</label>
+              <input id="f-title" name="title" type="text" required />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-authors">作者列表（逗号分隔，* 标通讯）</label>
+              <input id="f-authors" name="authors" type="text" placeholder="Xinsen Wang, Buyin Aoqier*" />
+            </div>
+            <div class="form-field">
+              <label for="f-journal">期刊全称 Journal</label>
+              <input id="f-journal" name="journal" type="text" />
+            </div>
+            <div class="form-field">
+              <label for="f-publisher">出版商 Publisher</label>
+              <input id="f-publisher" name="publisher" type="text" placeholder="Elsevier / Nature / IEEE..." />
+            </div>
+            <div class="form-field">
+              <label for="f-year">发表年份 Year</label>
+              <input id="f-year" name="year" type="number" min="1980" max="2099" />
+            </div>
+            <div class="form-field">
+              <label for="f-volume">卷期页码 Volume</label>
+              <input id="f-volume" name="volume" type="text" placeholder="Vol. 32, 113363" />
+            </div>
+            <div class="form-field">
+              <label for="f-partition">分区指标 Partition</label>
+              <input id="f-partition" name="partition" type="text" placeholder="CAS Q2 / JCR Q1" />
+            </div>
+            <div class="form-field">
+              <label for="f-if">影响因子 IF</label>
+              <input id="f-if" name="impactFactor" type="text" placeholder="6.0" />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-doi">DOI（自动生成展签二维码）</label>
+              <input id="f-doi" name="doi" type="text" placeholder="10.1016/j.rineng.2026.113363" />
+            </div>
+            <div class="form-field">
+              <label for="f-badge">和纸角标文字</label>
+              <input id="f-badge" name="badgeText" type="text" placeholder="JCR Q1 / Top / Cover" />
+            </div>
+            <div class="form-field">
+              <label for="f-badge-tone">角标莫兰迪色调</label>
+              <select id="f-badge-tone" name="badgeTone">
+                <option value="terracotta">砖红 Terracotta</option>
+                <option value="ochre">赭黄 Ochre</option>
+                <option value="slate">灰蓝 Slate</option>
+                <option value="sage">鼠尾草绿 Sage</option>
+                <option value="plum">烟梅紫 Plum</option>
+                <option value="charcoal">炭墨 Charcoal</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-keywords">关键词（逗号分隔）</label>
+              <input id="f-keywords" name="keywords" type="text" />
+            </div>
+            <div class="form-field form-field--full">
+              <label for="f-abstract">摘要 Abstract</label>
+              <textarea id="f-abstract" name="abstract"></textarea>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="manager-footer">
+        <div class="manager-footer-group">
+          <button id="manager-import-json" type="button" class="ui-btn">导入 JSON</button>
+          <button id="manager-export-json" type="button" class="ui-btn">导出 papers.json</button>
+          <button id="manager-reset-json" type="button" class="ui-btn">重置默认</button>
+        </div>
+        <div class="manager-footer-group">
+          <button id="manager-delete-paper" type="button" class="ui-btn ui-btn--danger">删除该篇</button>
+          <button type="submit" form="manager-paper-form" class="ui-btn ui-btn--primary">保存并挂上展墙</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="gallery-toast" class="gallery-toast" role="status" aria-live="polite"></div>
+
+  <!-- Vendored Offline Libraries + Synced Catalog Mirror + Consolidated Engine -->
+  <script src="./assets/vendor/pdfjs/pdf.min.js"></script>
+  <script src="./assets/vendor/qrcode.min.js"></script>
+  <script src="./assets/data/papers-bundle.js"></script>
+  <!--__INLINE_SCRIPTS__-->
+</body>
+</html>

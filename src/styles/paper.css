@@ -1,0 +1,610 @@
+/* ==========================================================================
+   Layers 3, 4 & 5: Physical A4 Paper Sheets, Multi-Layer Curl Shadows,
+   Matte Paper Grain Overlay, Black Binder Clips, Museum Plaques, Washi Badges
+   ========================================================================== */
+
+/* Individual Paper Suspension Unit (anchors to the cable overhead) */
+.paper-hang-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: 8px;
+  max-width: 310px;
+  width: 100%;
+  margin: 0 auto;
+  z-index: var(--z-paper);
+}
+
+/* Layer 4: Twin Black Metal Binder Clips (remain pinned to cable during FLIP!) */
+.binder-clips-group {
+  position: absolute;
+  top: -34px;
+  left: 0;
+  right: 0;
+  height: 58px;
+  z-index: var(--z-clips);
+  pointer-events: none;
+}
+
+.binder-clip {
+  position: absolute;
+  top: 0;
+  width: 13.5%;
+  min-width: 26px;
+  max-width: 40px;
+  height: auto;
+  transform-origin: 50% 82%;
+  filter: drop-shadow(1px 3px 2.5px rgba(16, 14, 11, 0.38));
+  transition: transform 0.38s var(--ease-pendulum), filter 0.38s var(--ease-pendulum);
+}
+
+.binder-clip--left {
+  left: 16%;
+  transform: translateX(-50%) rotate(var(--clip-left-rot, -1.1deg));
+}
+
+.binder-clip--right {
+  left: 84%;
+  transform: translateX(-50%) rotate(var(--clip-right-rot, 1.2deg));
+}
+
+/* Subtle metallic response when paper is lifted on hover */
+.paper-hang-unit:hover .binder-clip--left {
+  transform: translateX(-50%) rotate(calc(var(--clip-left-rot, -1.1deg) - 0.8deg)) translateY(-0.5px);
+}
+
+.paper-hang-unit:hover .binder-clip--right {
+  transform: translateX(-50%) rotate(calc(var(--clip-right-rot, 1.2deg) + 0.8deg)) translateY(-0.5px);
+}
+
+/* Layer 3: Physical A4 Printed Paper Sheet (strict 210 / 297 aspect ratio) */
+.paper-sheet-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  padding: 0;
+  border: none;
+  background: var(--paper-base);
+  text-align: left;
+  outline: none;
+
+  /* Pendulum Micro-Physics anchored at top binder-clip midpoint */
+  transform-origin: 50% 0%;
+  transform: perspective(1100px) rotate(var(--paper-tilt, 0deg)) rotateX(0deg) scale(1);
+  transition:
+    transform 0.52s var(--ease-pendulum),
+    box-shadow 0.52s var(--ease-pendulum),
+    opacity 0.22s ease;
+
+  /* Multi-layer shadow: near-wall top contact + mid-distance soft hover shadow */
+  box-shadow:
+    0 2px 3px rgba(22, 19, 14, 0.13),
+    0 10px 18px -4px rgba(22, 19, 14, 0.19),
+    inset 0 0 0 1px rgba(28, 25, 20, 0.06);
+
+  will-change: transform, box-shadow;
+}
+
+/* Bottom gravity curl & subtle outward humidity-lift shadows (left + right flared corners) */
+.paper-sheet-button::before,
+.paper-sheet-button::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 46%;
+  height: 18px;
+  z-index: -1;
+  pointer-events: none;
+  transition: transform 0.52s var(--ease-pendulum), opacity 0.52s var(--ease-pendulum), filter 0.52s var(--ease-pendulum);
+}
+
+.paper-sheet-button::before {
+  left: 4px;
+  background: rgba(20, 17, 13, 0.24);
+  filter: blur(7px);
+  transform: skewX(-10deg) rotate(-2.4deg);
+  transform-origin: bottom right;
+}
+
+.paper-sheet-button::after {
+  right: 4px;
+  background: rgba(20, 17, 13, 0.27);
+  filter: blur(8px);
+  transform: skewX(11deg) rotate(2.6deg);
+  transform-origin: bottom left;
+}
+
+/* Pendulum Hover: gently lifts the lower edge of the A4 sheet like checking it with fingertips */
+.paper-hang-unit:hover .paper-sheet-button,
+.paper-sheet-button:focus-visible {
+  transform: perspective(1100px) rotate(calc(var(--paper-tilt, 0deg) * 0.45)) rotateX(3.2deg) translateY(-2px) scale(1.024);
+  box-shadow:
+    0 3px 5px rgba(22, 19, 14, 0.14),
+    0 22px 34px -6px rgba(22, 19, 14, 0.24),
+    0 6px 14px rgba(22, 19, 14, 0.10),
+    inset 0 0 0 1px rgba(28, 25, 20, 0.08);
+}
+
+.paper-hang-unit:hover .paper-sheet-button::before {
+  transform: skewX(-13deg) rotate(-3.6deg) translateY(9px);
+  opacity: 0.85;
+  filter: blur(11px);
+}
+
+.paper-hang-unit:hover .paper-sheet-button::after {
+  transform: skewX(14deg) rotate(3.8deg) translateY(10px);
+  opacity: 0.9;
+  filter: blur(12px);
+}
+
+.paper-sheet-button:focus-visible {
+  outline: 2px solid var(--accent-bronze);
+  outline-offset: 4px;
+}
+
+/* Detached ghost state while paper is lifted into the smooth FLIP reader */
+.paper-hang-unit.is-detached .paper-sheet-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.paper-hang-unit.is-detached .paper-plaque,
+.paper-hang-unit.is-detached .washi-badge {
+  opacity: 0.2;
+  transition: opacity 0.25s ease;
+}
+
+/* Clipping Frame Inside the A4 Paper */
+.paper-print-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper-base);
+}
+
+/* Scheme A: Authentic Rendered First Page of Published PDF */
+.paper-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  background: #ffffff;
+  filter: contrast(1.015) saturate(0.96);
+}
+
+/* Matte 100gsm Paper Cellulose Fiber Overlay (multiply) */
+.paper-grain-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: url("../../assets/textures/paper-grain.webp");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle Grazing Light Sheen Across Slightly Curved Paper */
+.paper-curvature-sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      104deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 24%,
+      rgba(36, 30, 22, 0.045) 54%,
+      rgba(255, 255, 255, 0.10) 78%,
+      rgba(26, 22, 16, 0.05) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 16%,
+      transparent 82%,
+      rgba(28, 23, 18, 0.06) 100%
+    );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Subtle hover read cue pill positioned cleanly in top-left clear zone */
+.paper-read-hint {
+  position: absolute;
+  left: 10px;
+  top: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: rgba(24, 22, 20, 0.82);
+  color: #f8f6f2;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-pendulum);
+  pointer-events: none;
+}
+
+.paper-hang-unit:hover .paper-read-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Scheme B: High-Fidelity Academic Two-Column Fallback Typesetting Template
+   (used automatically for Accepted / In-Press papers without PDF/cover yet)
+   ========================================================================== */
+.paper-typeset-fallback {
+  width: 100%;
+  height: 100%;
+  padding: 10% 8.5% 9%;
+  background: #fdfcf9;
+  color: #191919;
+  display: flex;
+  flex-direction: column;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  overflow: hidden;
+}
+
+.typeset-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1.5px solid #222;
+  border-bottom: 0.5px solid #888;
+  padding: 3px 0;
+  margin-bottom: 8px;
+  font-family: var(--font-sans);
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4a4a4a;
+}
+
+.typeset-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.24;
+  margin: 0 0 5px;
+  color: #111;
+}
+
+.typeset-authors {
+  font-size: 6.8px;
+  color: #3a3a3a;
+  margin: 0 0 3px;
+  line-height: 1.3;
+}
+
+.typeset-affil {
+  font-size: 5.5px;
+  font-style: italic;
+  color: #666;
+  margin: 0 0 7px;
+}
+
+.typeset-abstract-box {
+  border-top: 0.75px solid #2a2a2a;
+  border-bottom: 0.75px solid #2a2a2a;
+  padding: 5px 0;
+  margin-bottom: 7px;
+}
+
+.typeset-abstract-label {
+  font-family: var(--font-sans);
+  font-size: 5.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  color: #222;
+}
+
+.typeset-abstract-text {
+  font-size: 5.8px;
+  line-height: 1.38;
+  color: #2b2b2b;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.typeset-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.typeset-col-heading {
+  font-family: var(--font-sans);
+  font-size: 6px;
+  font-weight: 700;
+  margin: 0 0 3px;
+  color: #1c1c1c;
+}
+
+.typeset-col-body {
+  font-size: 5.2px;
+  line-height: 1.42;
+  color: #3b3b3b;
+  text-align: justify;
+  margin: 0;
+}
+
+.typeset-footer {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 0.5px solid #bbb;
+  font-family: var(--font-mono);
+  font-size: 5px;
+  color: #666;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   Layer 5a: Tilted Washi Tape / Paper Corner Badges (Morandi Matte Palette)
+   ========================================================================== */
+.washi-badge {
+  position: absolute;
+  z-index: var(--z-plaque);
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 2px 5px rgba(24, 20, 15, 0.22);
+
+  /* Subtle hand-torn serrated tape ends via polygon clip-path */
+  clip-path: polygon(
+    0% 6%, 3% 0%, 97% 0%, 100% 8%,
+    98% 24%, 100% 42%, 98% 60%, 100% 78%, 97% 100%,
+    3% 100%, 0% 88%, 2% 68%, 0% 48%, 2% 28%
+  );
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 22%,
+    rgba(0, 0, 0, 0.04) 76%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+}
+
+.washi-badge--top-right {
+  top: 18px;
+  right: -12px;
+  transform: rotate(11deg);
+}
+
+.washi-badge--bottom-right {
+  bottom: 58px;
+  right: -10px;
+  transform: rotate(-10deg);
+}
+
+.washi-badge--top-left {
+  top: 18px;
+  left: -12px;
+  transform: rotate(-11deg);
+}
+
+.washi-badge--terracotta {
+  background-color: var(--washi-terracotta-bg);
+  color: var(--washi-terracotta-ink);
+}
+
+.washi-badge--ochre {
+  background-color: var(--washi-ochre-bg);
+  color: var(--washi-ochre-ink);
+}
+
+.washi-badge--slate {
+  background-color: var(--washi-slate-bg);
+  color: var(--washi-slate-ink);
+}
+
+.washi-badge--sage {
+  background-color: var(--washi-sage-bg);
+  color: var(--washi-sage-ink);
+}
+
+.washi-badge--plum {
+  background-color: var(--washi-plum-bg);
+  color: var(--washi-plum-ink);
+}
+
+.washi-badge--charcoal {
+  background-color: var(--washi-charcoal-bg);
+  color: var(--washi-charcoal-ink);
+}
+
+/* ==========================================================================
+   Layer 5b: Museum Archival Cardstock Plaque (with Publisher SVG + DOI QR)
+   ========================================================================== */
+.paper-plaque {
+  position: relative;
+  z-index: var(--z-plaque);
+  margin: -9px -3px 0 auto;
+  width: 97%;
+  min-width: 196px;
+  background: var(--cardstock-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(239, 235, 226, 0.35));
+  border: 1px solid var(--cardstock-border);
+  border-radius: 2px;
+  padding: 7px 8px 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  box-shadow:
+    0 2px 3px rgba(24, 20, 15, 0.11),
+    0 8px 16px -6px rgba(24, 20, 15, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.38s var(--ease-pendulum), box-shadow 0.38s var(--ease-pendulum);
+}
+
+.paper-hang-unit:hover .paper-plaque {
+  transform: translateY(2px);
+  box-shadow:
+    0 3px 5px rgba(24, 20, 15, 0.12),
+    0 12px 22px -7px rgba(24, 20, 15, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.plaque-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.plaque-publisher-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #312e2a;
+}
+
+.plaque-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plaque-journal {
+  font-family: var(--font-display);
+  font-size: 12.2px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-citation-line {
+  font-family: var(--font-mono);
+  font-size: 8.8px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-partition-line {
+  font-family: var(--font-mono);
+  font-size: 8.3px;
+  letter-spacing: 0.02em;
+  color: var(--accent-bronze);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plaque-qr-wrap {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 27, 22, 0.12);
+  border-radius: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.plaque-qr-wrap:hover {
+  transform: scale(1.12);
+  border-color: var(--accent-bronze);
+}
+
+.plaque-qr-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Understated Curatorial Slot for Adding More Papers Directly on the Rail */
+.paper-add-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 290px;
+  margin: 8px auto 0;
+  aspect-ratio: 210 / 297;
+  border: 1.5px dashed rgba(46, 42, 36, 0.22);
+  background: rgba(252, 250, 246, 0.26);
+  color: var(--ink-secondary);
+  border-radius: 2px;
+  padding: 20px;
+  text-align: center;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.35s var(--ease-pendulum),
+    opacity 0.3s ease;
+}
+
+.paper-add-slot:hover,
+.paper-add-slot.is-dragover {
+  background: rgba(252, 250, 246, 0.62);
+  border-color: var(--accent-bronze);
+  color: var(--ink-primary);
+  transform: translateY(-2px);
+}
+
+.paper-add-slot-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(46, 42, 36, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 300;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.paper-add-slot-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.paper-add-slot-sub {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin: 0;
+}

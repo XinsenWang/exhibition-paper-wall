@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exhibition Paper Wall — 写实建筑展厅学术论文展示墙</title>
+  <meta
+    name="description"
+    content="An architectural 7-layer physical exhibition wall for published academic papers with silky FLIP PDF reading, scannable DOI QR plaques, and zero-backend GitHub Pages deployment."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --wall-bg: #efece6;
+      --surface-card: #fcfbf8;
+      --surface-dark: #161412;
+      --surface-dark-elev: #211e1b;
+      --ink: #1a1816;
+      --ink-soft: #534e47;
+      --ink-muted: #847d73;
+      --ink-light: #f4f1ea;
+      --ink-light-soft: rgba(244, 241, 234, 0.72);
+      --bronze: #99553a;
+      --bronze-soft: rgba(153, 85, 58, 0.13);
+      --line: rgba(28, 25, 20, 0.11);
+      --line-dark: rgba(255, 250, 242, 0.12);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--wall-bg);
+      background-image: url("./assets/textures/wall-plaster.webp");
+      background-repeat: repeat;
+      background-size: 512px 512px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+
+    /* Left Architectural Concrete Spine (subtle echo of the gallery wall) */
+    .concrete-spine {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      z-index: 5;
+      pointer-events: none;
+      background-color: #a9a7a1;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.08), rgba(0,0,0,0.16) 96%, rgba(20,18,16,0.42) 100%),
+        url("./assets/textures/wall-concrete.webp");
+      background-size: 100% 100%, 360px 360px;
+      border-right: 1px solid rgba(35, 32, 28, 0.42);
+      box-shadow: 6px 0 18px -4px rgba(22, 18, 14, 0.22);
+    }
+
+    .concrete-spine::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 50% 50%, rgba(26,24,22,0.28) 0 2.6px, rgba(255,255,255,0.18) 2.8px 3.6px, transparent 3.8px);
+      background-size: 40px 220px;
+      background-position: 0 90px;
+      opacity: 0.55;
+    }
+
+    /* Overhead Track Light Atmosphere */
+    .ambient-wash {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 38% 42% at 28% -4%, rgba(255, 246, 228, 0.26) 0%, transparent 72%),
+        radial-gradient(ellipse 38% 44% at 74% -6%, rgba(255, 245, 224, 0.24) 0%, transparent 74%),
+        linear-gradient(180deg, rgba(255, 248, 232, 0.16) 0%, transparent 28%, rgba(30, 24, 18, 0.08) 100%);
+    }
+
+    /* Floating Architectural Navigation */
+    .site-nav {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: min(1160px, calc(100vw - 84px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 14px 9px 20px;
+      border-radius: 999px;
+      background: rgba(251, 249, 245, 0.82);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(30, 27, 22, 0.11);
+      box-shadow: 0 14px 36px -12px rgba(20, 17, 13, 0.18), 0 2px 6px rgba(20, 17, 13, 0.06);
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: #1a1816;
+      color: #faf7f0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-pill:hover {
+      background: #ffffff;
+      border-color: rgba(28, 25, 20, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill--primary {
+      background: #1a1816;
+      color: #faf8f3;
+      border-color: #1a1816;
+      box-shadow: 0 8px 20px -6px rgba(20, 17, 13, 0.42);
+    }
+
+    .btn-pill--primary:hover {
+      background: #302d28;
+      border-color: #302d28;
+      color: #ffffff;
+    }
+
+    .btn-pill--lg {
+      height: 46px;
+      padding: 0 24px;
+      font-size: 14px;
+    }
+
+    .btn-pill--bronze {
+      background: var(--bronze);
+      border-color: var(--bronze);
+      color: #fdfaf5;
+    }
+
+    .btn-pill--bronze:hover {
+      background: #82462e;
+      border-color: #82462e;
+      color: #ffffff;
+    }
+
+    .lang-toggle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 0 12px;
+    }
+
+    /* Container */
+    .page-main {
+      position: relative;
+      z-index: 10;
+      padding-left: 40px;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    /* ==================== HERO SECTION ==================== */
+    .hero {
+      padding: 132px 0 92px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1.5px;
+      background: var(--bronze);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 3.55vw, 52px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin: 0 0 22px;
+      color: #171513;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--bronze);
+      font-weight: 600;
+    }
+
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink-soft);
+      margin: 0 0 30px;
+      max-width: 520px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .spec-item strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .spec-item span {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Framed Gallery Preview */
+    .hero-showcase-frame {
+      position: relative;
+      perspective: 1200px;
+    }
+
+    .showcase-bezel {
+      position: relative;
+      border-radius: 10px;
+      padding: 12px;
+      background: linear-gradient(145deg, #fdfcf9, #e8e3d9);
+      border: 1px solid rgba(30, 27, 22, 0.14);
+      box-shadow:
+        0 34px 70px -18px rgba(24, 19, 14, 0.30),
+        0 10px 24px -8px rgba(24, 19, 14, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.35s var(--ease);
+      transform-style: preserve-3d;
+    }
+
+    .showcase-screen {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #1a1816;
+      border: 1px solid rgba(28, 25, 20, 0.12);
+    }
+
+    .showcase-screen img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .showcase-screen img.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .showcase-screen-cta {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.84);
+      backdrop-filter: blur(10px);
+      color: #faf7f0;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.22s var(--ease), background-color 0.2s ease;
+    }
+
+    .showcase-screen-cta:hover {
+      background: var(--bronze);
+      transform: translateY(-2px);
+    }
+
+    .showcase-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px 2px;
+    }
+
+    .showcase-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(28, 25, 20, 0.06);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .showcase-tab {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .showcase-tab.is-active {
+      background: #1a1816;
+      color: #faf8f3;
+    }
+
+    .showcase-caption {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Decorative real cable hardware mount at hero bezel corner */
+    .hero-hardware-pin {
+      position: absolute;
+      width: 34px;
+      top: -12px;
+      left: 24px;
+      z-index: 6;
+      filter: drop-shadow(1px 5px 5px rgba(18, 15, 11, 0.34));
+      pointer-events: none;
+    }
+
+    /* ==================== SECTION HEADERS ==================== */
+    .band {
+      padding: 96px 0;
+      position: relative;
+    }
+
+    .band--dark {
+      background: var(--surface-dark);
+      color: var(--ink-light);
+      background-image:
+        radial-gradient(ellipse 65% 48% at 50% 0%, rgba(255, 241, 214, 0.09) 0%, transparent 72%),
+        linear-gradient(180deg, #181614 0%, #12100e 100%);
+    }
+
+    .band--plaque {
+      background: rgba(252, 251, 248, 0.72);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 52px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0;
+    }
+
+    .section-desc {
+      max-width: 440px;
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+
+    .band--dark .section-desc { color: var(--ink-light-soft); }
+
+    /* ==================== 7-LAYER 3D EXPLODED ARCHITECTURE ==================== */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .iso-stage-card {
+      position: relative;
+      height: 580px;
+      border-radius: 10px;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 30%, rgba(255, 250, 240, 0.78), rgba(235, 230, 220, 0.56)),
+        url("./assets/textures/wall-plaster.webp");
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 24px 50px -20px rgba(24, 19, 14, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .iso-toolbar {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .iso-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-secondary, var(--ink-soft));
+      background: rgba(255, 255, 255, 0.74);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+
+    .iso-stack {
+      position: relative;
+      width: 268px;
+      height: 316px;
+      transform-style: preserve-3d;
+      transform: rotateX(56deg) rotateZ(-36deg) translateY(72px);
+      transition: transform 0.6s var(--ease);
+    }
+
+    .iso-plate {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(28, 25, 20, 0.20);
+      cursor: pointer;
+      transition: transform 0.55s var(--ease), box-shadow 0.45s var(--ease), opacity 0.35s ease, border-color 0.25s ease;
+      transform: translateZ(calc(var(--layer-idx) * var(--spread, 30px)));
+      box-shadow: -8px 10px 18px rgba(22, 18, 14, 0.16);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .iso-stack.is-collapsed {
+      --spread: 5px;
+      transform: rotateX(22deg) rotateZ(-8deg) translateY(10px);
+    }
+
+    .iso-plate.is-active {
+      transform: translateZ(calc(var(--layer-idx) * var(--spread, 34px) + 18px)) translateX(22px);
+      border-color: var(--bronze);
+      box-shadow: -14px 20px 30px rgba(153, 85, 58, 0.28), 0 0 0 2px rgba(153, 85, 58, 0.38);
+      z-index: 15;
+    }
+
+    .iso-plate.is-dimmed { opacity: 0.46; }
+
+    /* Visual identity of each exploded layer */
+    .iso-plate[data-layer="0"] {
+      background:
+        linear-gradient(90deg, #9d9a94 0 18%, rgba(28,25,20,0.45) 18% 18.6%, transparent 18.6%),
+        url("./assets/textures/wall-plaster.webp");
+      background-size: 100% 100%, 200px 200px;
+      color: #36322d;
+    }
+    .iso-plate[data-layer="1"] {
+      background: radial-gradient(ellipse 68% 58% at 50% 18%, rgba(255, 244, 212, 0.82), rgba(255, 246, 224, 0.18) 65%, rgba(28, 24, 18, 0.14));
+      color: #6a5338;
+    }
+    .iso-plate[data-layer="2"] {
+      background:
+        linear-gradient(180deg, transparent 24%, #aeb4ba 24.4%, #6a7076 25.4%, transparent 26%, rgba(24,20,15,0.16) 28.5%, transparent 30.5%),
+        rgba(248, 246, 242, 0.32);
+      color: #41464b;
+    }
+    .iso-plate[data-layer="3"] {
+      background:
+        url("./assets/textures/paper-grain.webp"),
+        linear-gradient(135deg, #ffffff 0%, #f5f2ea 100%);
+      background-blend-mode: multiply;
+      color: #2c2925;
+    }
+    .iso-plate[data-layer="4"] {
+      background:
+        radial-gradient(circle at 28% 24%, #1e1d1b 0 12px, transparent 13px),
+        radial-gradient(circle at 72% 24%, #1e1d1b 0 12px, transparent 13px),
+        rgba(255, 255, 255, 0.28);
+      color: #1c1b19;
+    }
+    .iso-plate[data-layer="5"] {
+      background:
+        linear-gradient(135deg, transparent 62%, rgba(176, 94, 76, 0.86) 62% 76%, transparent 76%),
+        radial-gradient(circle at 74% 80%, rgba(252,251,248,0.95) 0 36px, transparent 37px),
+        rgba(255, 255, 255, 0.24);
+      color: #7d3f2c;
+    }
+    .iso-plate[data-layer="6"] {
+      background: rgba(252, 250, 246, 0.72);
+      backdrop-filter: blur(8px);
+      color: #1d1b18;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .layer-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 13px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(252, 251, 248, 0.54);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.24s ease, border-color 0.24s ease, transform 0.25s var(--ease), box-shadow 0.25s ease;
+    }
+
+    .layer-row:hover, .layer-row.is-active {
+      background: #fdfcf9;
+      border-color: rgba(153, 85, 58, 0.34);
+      transform: translateX(4px);
+      box-shadow: 0 10px 26px -12px rgba(24, 19, 14, 0.16);
+    }
+
+    .layer-z-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: rgba(28, 25, 20, 0.06);
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    .layer-row.is-active .layer-z-tag {
+      background: var(--bronze);
+      color: #fdfaf5;
+    }
+
+    .layer-row h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .layer-row p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .layer-code-hint {
+      display: inline-block;
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--bronze);
+    }
+
+    /* ==================== SILKY FLIP READING CHOREOGRAPHY (DARK BAND) ==================== */
+    .choreo-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    /* Live interactive mini-hanging specimen right inside promo page! */
+    .mini-rail-demo {
+      position: relative;
+      padding: 44px 26px 32px;
+      border-radius: 10px;
+      background-color: #efece6;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 246, 224, 0.34), transparent 70%),
+        url("./assets/textures/wall-plaster.webp");
+      background-size: 100% 100%, 380px 380px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .mini-rail-wire {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(180deg, #f2f4f6, #80868c);
+      box-shadow: 0 7px 3px rgba(24, 20, 15, 0.20);
+    }
+
+    .mini-hang-card {
+      position: relative;
+      width: 226px;
+      margin: 18px auto 0;
+      display: block;
+      text-decoration: none;
+    }
+
+    .mini-clip {
+      position: absolute;
+      top: -36px;
+      width: 30px;
+      z-index: 4;
+      filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.38));
+      pointer-events: none;
+    }
+
+    .mini-clip--l { left: 16%; transform: translateX(-50%) rotate(-1.2deg); }
+    .mini-clip--r { left: 84%; transform: translateX(-50%) rotate(1.1deg); }
+
+    .mini-paper-sheet {
+      position: relative;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      transform-origin: 50% 0%;
+      transform: perspective(1000px) rotate(-0.4deg) rotateX(0deg);
+      box-shadow: 0 2px 3px rgba(20,17,14,0.14), 0 12px 22px -5px rgba(20,17,14,0.24);
+      transition: transform 0.52s var(--ease), box-shadow 0.52s var(--ease);
+      overflow: hidden;
+    }
+
+    .mini-hang-card:hover .mini-paper-sheet {
+      transform: perspective(1000px) rotate(0deg) rotateX(3.5deg) translateY(-2px) scale(1.028);
+      box-shadow: 0 4px 6px rgba(20,17,14,0.15), 0 24px 36px -6px rgba(20,17,14,0.32);
+    }
+
+    .mini-paper-sheet img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-paper-grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("./assets/textures/paper-grain.webp");
+      background-size: 280px 280px;
+      mix-blend-mode: multiply;
+      opacity: 0.34;
+    }
+
+    .mini-demo-hint {
+      margin-top: 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-soft);
+    }
+
+    .choreo-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .choreo-step {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 18px;
+      padding: 20px 22px;
+      border-radius: 8px;
+      background: rgba(255, 252, 246, 0.04);
+      border: 1px solid var(--line-dark);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .choreo-step:hover {
+      background: rgba(255, 252, 246, 0.075);
+      border-color: rgba(212, 152, 114, 0.42);
+    }
+
+    .choreo-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1;
+      color: #d69d78;
+    }
+
+    .choreo-step h3 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      color: #faf7f0;
+    }
+
+    .choreo-step p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-light-soft);
+    }
+
+    /* ==================== MATERIAL SPECIMEN CABINET ==================== */
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .specimen-card {
+      background: var(--surface-card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px -14px rgba(24, 19, 14, 0.18);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    .specimen-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 36px -16px rgba(24, 19, 14, 0.24);
+    }
+
+    .specimen-swatch {
+      height: 150px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .specimen-swatch--plaster { background: url("./assets/textures/wall-plaster.webp") repeat center / 240px 240px; }
+    .specimen-swatch--concrete { background: url("./assets/textures/wall-concrete.webp") repeat center / 240px 240px; }
+    .specimen-swatch--paper { background: url("./assets/textures/paper-grain.webp") repeat center / 240px 240px; }
+    .specimen-swatch--hardware {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255,255,255,0.92), rgba(235,231,222,0.85)),
+        url("./assets/textures/wall-plaster.webp");
+    }
+
+    .specimen-swatch img {
+      max-height: 112px;
+      max-width: 112px;
+      filter: drop-shadow(1px 6px 6px rgba(20, 17, 13, 0.30));
+    }
+
+    .specimen-body {
+      padding: 13px 14px 15px;
+    }
+
+    .specimen-code {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 4px;
+    }
+
+    .specimen-body h4 {
+      margin: 0 0 5px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .specimen-body p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* ==================== WORKFLOW & DEPLOYMENT ==================== */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .workflow-card {
+      padding: 26px 24px;
+      background: var(--surface-card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 30px -16px rgba(22, 18, 14, 0.16);
+    }
+
+    .workflow-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: var(--bronze-soft);
+      color: var(--bronze);
+      margin-bottom: 14px;
+    }
+
+    .workflow-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .workflow-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+
+    /* Copyable CLI Card */
+    .cli-card {
+      background: #1a1816;
+      color: #f2eee6;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      box-shadow: 0 22px 48px -18px rgba(18, 15, 11, 0.42);
+    }
+
+    .cli-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(242, 238, 230, 0.72);
+    }
+
+    .cli-copy-btn {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #faf7f0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .cli-copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .cli-pre {
+      margin: 0;
+      padding: 20px 22px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.75;
+      overflow-x: auto;
+      color: #ece6db;
+    }
+
+    .cli-comment { color: #8c8478; }
+    .cli-cmd { color: #e2b48d; }
+
+    /* ==================== CLOSING CTA & FOOTER ==================== */
+    .closing-cta {
+      padding: 86px 0 74px;
+      text-align: center;
+    }
+
+    .closing-cta h2 {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 600;
+      margin: 0 0 16px;
+      color: #faf7f0;
+    }
+
+    .closing-cta p {
+      margin: 0 auto 30px;
+      max-width: 540px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-light-soft);
+    }
+
+    .closing-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .site-footer {
+      padding: 26px 0 34px;
+      border-top: 1px solid var(--line-dark);
+      background: #12100e;
+      color: rgba(244, 241, 234, 0.56);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-inner a {
+      color: rgba(244, 241, 234, 0.78);
+      text-decoration: none;
+    }
+
+    .footer-inner a:hover { color: #ffffff; }
+
+    .promo-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 200;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #1a1816;
+      color: #faf7f0;
+      font-size: 12.5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.28s var(--ease);
+    }
+
+    .promo-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid, .arch-grid, .choreo-grid { grid-template-columns: 1fr; }
+      .specimen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .workflow-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      .concrete-spine { width: 20px; }
+      .page-main { padding-left: 20px; }
+      .site-nav { width: calc(100vw - 36px); padding: 8px 12px; }
+      .hero-specs { grid-template-columns: repeat(2, 1fr); }
+      .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-head { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="concrete-spine" aria-hidden="true"></div>
+  <div class="ambient-wash" aria-hidden="true"></div>
+
+  <!-- Floating Architectural Nav -->
+  <header class="site-nav">
+    <a class="nav-brand" href="#top">
+      <span class="nav-brand-mark">P</span>
+      <span>PAPERWALL // ARCHIVE</span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#architecture" data-i18n="nav_arch">7 层物理架构</a>
+      <a href="#reading" data-i18n="nav_read">丝滑精读</a>
+      <a href="#materials" data-i18n="nav_mat">材质标本</a>
+      <a href="#workflow" data-i18n="nav_work">部署与工作流</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="lang-toggle" type="button" class="btn-pill lang-toggle" aria-label="Switch Language">EN</button>
+      <a class="btn-pill" href="./papers.json" target="_blank" data-i18n="nav_json">papers.json</a>
+      <a class="btn-pill btn-pill--primary" href="./index.html" data-i18n="nav_enter">进入实体展厅 →</a>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow" data-i18n="hero_kicker">OPEN-SOURCE EXHIBITION WALL · V1.0</div>
+          <h1 class="hero-title" data-i18n-html="hero_title">
+            让每一篇学术论文，<br />挂进你的<em>私人美术馆</em>
+          </h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            告别千篇一律的扁平论文列表。基于 7 层建筑展厅物理架构、真实石膏与清水混凝土贴图、水平不锈钢钢丝导轨与长尾夹物理微摆动，点击即可丝滑取下纸页并精读完整多页 PDF。纯静态零后端，双击即开，一键部署 GitHub Pages。
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn-pill btn-pill--primary btn-pill--lg" href="./index.html" data-i18n="hero_cta_live">
+              立即进入交互展厅 →
+            </a>
+            <a class="btn-pill btn-pill--lg" href="#workflow" data-i18n="hero_cta_deploy">
+              60 秒部署到 GitHub Pages
+            </a>
+          </div>
+
+          <div class="hero-specs">
+            <div class="spec-item">
+              <strong>7 Layers</strong>
+              <span data-i18n="spec_1">建筑空间深度体系</span>
+            </div>
+            <div class="spec-item">
+              <strong>210×297</strong>
+              <span data-i18n="spec_2">严格 A4 纸张比例</span>
+            </div>
+            <div class="spec-item">
+              <strong>PDF.js + QR</strong>
+              <span data-i18n="spec_3">内置精读与真二维码</span>
+            </div>
+            <div class="spec-item">
+              <strong>0 Server</strong>
+              <span data-i18n="spec_4">双击直开 / 纯静态</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Framed Live Preview -->
+        <div class="hero-showcase-frame">
+          <img class="hero-hardware-pin" src="./assets/hardware/cable-mount.png" alt="" aria-hidden="true" />
+          <div id="hero-bezel" class="showcase-bezel">
+            <div class="showcase-screen">
+              <img
+                id="shot-wall"
+                class="is-active"
+                src="./docs/screenshots/wall-gallery-warm.png"
+                alt="暖光美术馆模式实体展厅论文墙实景截图"
+              />
+              <img
+                id="shot-reader"
+                src="./docs/screenshots/reader-silky-pdf.png"
+                alt="点击论文丝滑取下后的多页 PDF 精读舞台与学术档案抽屉截图"
+              />
+              <a class="showcase-screen-cta" href="./index.html" data-i18n="hero_try_live">
+                进入真机展墙体验 ↗
+              </a>
+            </div>
+            <div class="showcase-bar">
+              <div class="showcase-tabs">
+                <button type="button" class="showcase-tab is-active" data-shot="wall" data-i18n="tab_wall">展厅实景 4300K</button>
+                <button type="button" class="showcase-tab" data-shot="reader" data-i18n="tab_reader">丝滑 PDF 精读</button>
+              </div>
+              <span class="showcase-caption">LIVE CAPTURE · 2X RETINA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-LAYER INTERACTIVE EXPLODED ARCHITECTURE -->
+    <section id="architecture" class="band band--plaque">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="arch_kicker">PHYSICAL SPACE ARCHITECTURE</div>
+            <h2 class="section-title" data-i18n="arch_title">7 层 Z-Index 建筑级写实分层</h2>
+          </div>
+          <p class="section-desc" data-i18n="arch_desc">
+            摆脱扁平卡片网格的廉价感，严格还原美术馆墙面、75° 顶置轨道射灯、离墙 1.5cm 钢丝投影与 100gsm 纸张微翘的统一光影逻辑。点击或悬停下方任意图层实时透视。
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="iso-stage-card">
+            <div class="iso-toolbar">
+              <span class="iso-badge" id="iso-active-label">LAYER 03 · PRINTED A4 PAPER</span>
+              <button id="iso-explode-toggle" type="button" class="btn-pill" style="height:30px; font-size:11.5px;" data-i18n="iso_collapse">
+                合并实景视角
+              </button>
+            </div>
+
+            <div id="iso-stack" class="iso-stack">
+              <div class="iso-plate" data-layer="0" style="--layer-idx: 0"><span>Z-00</span><span>WALL + CONCRETE</span></div>
+              <div class="iso-plate" data-layer="1" style="--layer-idx: 1"><span>Z-10</span><span>75° TRACK LIGHT</span></div>
+              <div class="iso-plate" data-layer="2" style="--layer-idx: 2"><span>Z-20</span><span>STEEL CABLE</span></div>
+              <div class="iso-plate is-active" data-layer="3" style="--layer-idx: 3"><span>Z-30</span><span>A4 PAPER + GRAIN</span></div>
+              <div class="iso-plate" data-layer="4" style="--layer-idx: 4"><span>Z-40</span><span>BINDER CLIPS</span></div>
+              <div class="iso-plate" data-layer="5" style="--layer-idx: 5"><span>Z-50</span><span>PLAQUE + QR</span></div>
+              <div class="iso-plate" data-layer="6" style="--layer-idx: 6"><span>Z-100</span><span>GLASS CAPSULE</span></div>
+            </div>
+          </div>
+
+          <div class="layer-list" id="layer-list">
+            <button type="button" class="layer-row" data-layer="0">
+              <span class="layer-z-tag">L0</span>
+              <div>
+                <h3 data-i18n="l0_t">建筑展厅石膏墙与清水混凝土柱</h3>
+                <p data-i18n="l0_d">512×512 无缝平铺暖白石膏主墙 + 左侧清水混凝土结构柱、1px 伸缩缝与 12px 内阴影，锚定真实室内纵深。</p>
+                <span class="layer-code-hint">background-repeat: repeat; border-right: 1px solid</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row" data-layer="1">
+              <span class="layer-z-tag">L1</span>
+              <div>
+                <h3 data-i18n="l1_t">75° 顶部轨道射灯环境光场</h3>
+                <p data-i18n="l1_d">多组椭圆径向光斑支持暖光美术馆（4300K）与日光展厅（5400K）一键切换，全页投影方向严格一致。</p>
+                <span class="layer-code-hint">pointer-events: none; radial-gradient(ellipse)</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row" data-layer="2">
+              <span class="layer-z-tag">L2</span>
+              <div>
+                <h3 data-i18n="l2_t">水平不锈钢钢丝导轨与锚栓投影</h3>
+                <p data-i18n="l2_d">编织金属质感拉丝钢丝与 1.5cm 离墙柔影，两端及每隔 3–4 篇自动排布透明 PNG 不锈钢固定锚栓。</p>
+                <span class="layer-code-hint">box-shadow: 0 7px 3px rgba(0,0,0,0.18)</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row is-active" data-layer="3">
+              <span class="layer-z-tag">L3</span>
+              <div>
+                <h3 data-i18n="l3_t">实体 A4 纸张、微翘三层影与纸纤维叠印</h3>
+                <p data-i18n="l3_d">锁定 210/297 比例、确定性 ±0.55° 自然微倾、底部双角微翘散射影，叠加 100gsm 纸纤维 multiply 质感。</p>
+                <span class="layer-code-hint">aspect-ratio: 210/297; mix-blend-mode: multiply</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row" data-layer="4">
+              <span class="layer-z-tag">L4</span>
+              <div>
+                <h3 data-i18n="l4_t">磨砂黑金属长尾夹物理夹持</h3>
+                <p data-i18n="l4_d">位于纸顶 16% / 84% 处咬住纸边，拉丝银提手压过钢丝；点击精读时夹子留在钢丝上，纸页顺滑滑出。</p>
+                <span class="layer-code-hint">filter: drop-shadow(1px 3px 2.5px rgba(0,0,0,0.38))</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row" data-layer="5">
+              <span class="layer-z-tag">L5</span>
+              <div>
+                <h3 data-i18n="l5_t">博物馆展签、莫兰迪和纸胶带与 DOI 二维码</h3>
+                <p data-i18n="l5_d">硬卡纸展签内置 10 套出版商矢量标与实时生成的真可扫 DOI 二维码，配锯齿撕裂感低饱和和纸角标。</p>
+                <span class="layer-code-hint">clip-path: polygon(...); SVG QR generator</span>
+              </div>
+            </button>
+            <button type="button" class="layer-row" data-layer="6">
+              <span class="layer-z-tag">L6</span>
+              <div>
+                <h3 data-i18n="l6_t">极简毛玻璃控制胶囊与纯净摄影模式</h3>
+                <p data-i18n="l6_d">单行悬浮胶囊集成检索、年份/分区筛选、60%–140% 缩放、年份分轨、全景漫游，并可一键折叠隐藏。</p>
+                <span class="layer-code-hint">backdrop-filter: blur(20px) saturate(145%)</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SILKY FLIP READING CHOREOGRAPHY (DARK BAND) -->
+    <section id="reading" class="band band--dark">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" style="color:#d69d78" data-i18n="read_kicker">TACTILE MICRO-PHYSICS &amp; PDF DESK</div>
+            <h2 class="section-title" data-i18n="read_title">点击取下纸页，丝滑进入多页精读</h2>
+          </div>
+          <p class="section-desc" data-i18n="read_desc">
+            不是生硬弹窗，而是一场完整的物理取阅编排：鼠标轻触时纸角微微扬起，点击后从长尾夹下顺滑滑出并无缝切换为高分视网膜 PDF 阅读台。
+          </p>
+        </div>
+
+        <div class="choreo-grid">
+          <!-- Interactive Mini Hover Specimen -->
+          <div class="mini-rail-demo">
+            <div class="mini-rail-wire"></div>
+            <a class="mini-hang-card" href="./index.html" title="点击进入真实展厅体验完整 FLIP 动画与 19 页精读">
+              <img class="mini-clip mini-clip--l" src="./assets/hardware/clip-binder.png" alt="" />
+              <img class="mini-clip mini-clip--r" src="./assets/hardware/clip-binder.png" alt="" />
+              <div class="mini-paper-sheet">
+                <img src="./covers/2026_bipv_p1.webp" alt="BIPV 实测论文首页" />
+                <div class="mini-paper-grain"></div>
+              </div>
+            </a>
+            <div class="mini-demo-hint" data-i18n="mini_hint">↑ 悬停感受微摆动物理 · 点击进入完整精读</div>
+          </div>
+
+          <div class="choreo-steps">
+            <div class="choreo-step">
+              <div class="choreo-num">01</div>
+              <div>
+                <h3 data-i18n="step1_t">顶部夹持点微摆动（Pendulum Hover）</h3>
+                <p data-i18n="step1_d">旋转轴心锁定于纸张顶部中点 50% 0%。鼠标移入时纸张下沿柔和抬起并拉深底层悬垂散射影，还原手指轻挑纸角查看的真实触感。</p>
+              </div>
+            </div>
+            <div class="choreo-step">
+              <div class="choreo-num">02</div>
+              <div>
+                <h3 data-i18n="step2_t">GPU FLIP 离夹飞出与原位挂回</h3>
+                <p data-i18n="step2_d">点击瞬间记录纸页精确坐标与倾角，双黑色长尾夹留在钢丝上，纸页以 60fps 阻尼曲线平滑滑入深色阅览台；按 Esc 则反向优雅飞回原位。</p>
+              </div>
+            </div>
+            <div class="choreo-step">
+              <div class="choreo-num">03</div>
+              <div>
+                <h3 data-i18n="step3_t">零闪烁多页 PDF 精读与学术档案抽屉</h3>
+                <p data-i18n="step3_d">首页 WebP 无缝过渡至 PDF.js 2× 高清 Canvas，支持连续滚动 / 单页翻阅、缩略图跳转、2.5× 细节放大镜、沉浸全屏，以及右侧一键复制 BibTeX / APA / GB/T 7714 引用。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIAL SPECIMEN CABINET -->
+    <section id="materials" class="band">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="mat_kicker">CURATED MATERIAL SPECIMENS</div>
+            <h2 class="section-title" data-i18n="mat_title">全套 5 组建筑与五金物理素材内置即用</h2>
+          </div>
+          <p class="section-desc" data-i18n="mat_desc">
+            全部贴图均经过环形无缝边缘均衡处理（边缘色差 &lt; 4/255），五金件均为真透明 RGBA PNG，无需自行寻找或抠图。
+          </p>
+        </div>
+
+        <div class="specimen-grid">
+          <div class="specimen-card">
+            <div class="specimen-swatch specimen-swatch--plaster"></div>
+            <div class="specimen-body">
+              <div class="specimen-code">MAT-01 · 512×512 WEBP</div>
+              <h4 data-i18n="m1_t">暖白哑光石膏墙</h4>
+              <p data-i18n="m1_d">细腻石灰矿物微粒，环形无缝平铺，呈现柔和展厅基调。</p>
+            </div>
+          </div>
+          <div class="specimen-card">
+            <div class="specimen-swatch specimen-swatch--concrete"></div>
+            <div class="specimen-body">
+              <div class="specimen-code">MAT-02 · 512×512 WEBP</div>
+              <h4 data-i18n="m2_t">清水混凝土立柱</h4>
+              <p data-i18n="m2_d">安藤式浇筑质感、对拉孔与伸缩缝阴影，建立建筑空间锚点。</p>
+            </div>
+          </div>
+          <div class="specimen-card">
+            <div class="specimen-swatch specimen-swatch--paper"></div>
+            <div class="specimen-body">
+              <div class="specimen-code">MAT-03 · MULTIPLY 35%</div>
+              <h4 data-i18n="m3_t">100gsm 纸纤维纹</h4>
+              <p data-i18n="m3_d">叠印于 PDF 首页之上，赋予数字文档真实激光打印质感。</p>
+            </div>
+          </div>
+          <div class="specimen-card">
+            <div class="specimen-swatch specimen-swatch--hardware">
+              <img src="./assets/hardware/clip-binder.png" alt="磨砂黑长尾夹透明 PNG" />
+            </div>
+            <div class="specimen-body">
+              <div class="specimen-code">HW-01 · RGBA PNG</div>
+              <h4 data-i18n="m4_t">磨砂黑长尾夹</h4>
+              <p data-i18n="m4_d">SDF 圆柱拉丝银提手与粉末喷涂黑钢夹体，带独立阴影。</p>
+            </div>
+          </div>
+          <div class="specimen-card">
+            <div class="specimen-swatch specimen-swatch--hardware">
+              <img src="./assets/hardware/cable-mount.png" alt="不锈钢钢丝固定锚栓透明 PNG" />
+            </div>
+            <div class="specimen-body">
+              <div class="specimen-code">HW-02 · RGBA PNG</div>
+              <h4 data-i18n="m5_t">不锈钢钢丝锚栓</h4>
+              <p data-i18n="m5_d">含端头立柱锚栓与中段穿丝卡座，精准锚固每条导轨。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW & GITHUB PAGES DEPLOYMENT -->
+    <section id="workflow" class="band band--plaque">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="work_kicker">ZERO-FRICTION WORKFLOW</div>
+            <h2 class="section-title" data-i18n="work_title">三种启动方式，60 秒发布个人主页</h2>
+          </div>
+          <p class="section-desc" data-i18n="work_desc">
+            单文件整合入口 + JSON 数据驱动。既可本地离线直接双击浏览与拖拽加论文，也内置 GitHub Actions 自动发布至 GitHub Pages。
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-card">
+            <span class="workflow-tag">MODE 01 · ZERO SERVER</span>
+            <h3 data-i18n="w1_t">双击 index.html 直开</h3>
+            <p data-i18n="w1_d">无需 Python、Node 或本地服务。内置 file:// 原生适配，点击即可阅读全部 19 页 PDF；拖入任意本地 PDF 自动 2× 渲染首页并存入 IndexedDB。</p>
+          </div>
+          <div class="workflow-card">
+            <span class="workflow-tag">MODE 02 · DESKTOP APP</span>
+            <h3 data-i18n="w2_t">双击 论文展示墙.vbs</h3>
+            <p data-i18n="w2_d">Windows 静默启动无黑框，自动以 Edge / Chrome 独立无地址栏应用窗口打开展厅，关闭即退出无后台进程残留。</p>
+          </div>
+          <div class="workflow-card">
+            <span class="workflow-tag">MODE 03 · GITHUB PAGES</span>
+            <h3 data-i18n="w3_t">Fork 后自动上线</h3>
+            <p data-i18n="w3_d">仓库内置 deploy-pages.yml 工作流：Fork 本项目、运行 gallery.py add 加入你的 PDF 并 push 至 main，即可生成专属学术展厅主页。</p>
+          </div>
+        </div>
+
+        <div class="cli-card">
+          <div class="cli-header">
+            <span>QUICK START · TERMINAL WORKFLOW</span>
+            <button id="cli-copy-btn" type="button" class="cli-copy-btn" data-i18n="copy_cmd">复制命令</button>
+          </div>
+          <pre id="cli-code" class="cli-pre"><span class="cli-comment"># 1. 克隆仓库并安装可选管理工具依赖</span>
+<span class="cli-cmd">git clone</span> https://github.com/&lt;your-username&gt;/exhibition-paper-wall.git
+<span class="cli-cmd">cd</span> exhibition-paper-wall
+
+<span class="cli-comment"># 2. 一键将你的新论文 PDF 挂上展墙（自动渲染首页 WebP、提取 DOI 与摘要、更新 papers.json）</span>
+<span class="cli-cmd">python gallery.py add</span> path/to/your-paper.pdf --journal "Nature Energy" --partition "CAS Q1 / JCR Q1" --badge "Top"
+
+<span class="cli-comment"># 3. 修改源码或 papers.json 后重新整合单文件入口并同步离线包</span>
+<span class="cli-cmd">python gallery.py build</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="band band--dark closing-cta">
+      <div class="container">
+        <div class="eyebrow" style="justify-content:center; color:#d69d78;" data-i18n="close_kicker">CURATE YOUR RESEARCH LEGACY</div>
+        <h2 data-i18n="close_title">将你的下一篇发表成果，挂上这面墙</h2>
+        <p data-i18n="close_desc">
+          立即打开内置 BIPV 实测论文的交互展厅，体验 7 层写实光影、长尾夹微摆动与丝滑多页 PDF 精读。
+        </p>
+        <div class="closing-actions">
+          <a class="btn-pill btn-pill--bronze btn-pill--lg" href="./index.html" data-i18n="close_cta_live">
+            打开交互论文展厅 →
+          </a>
+          <a class="btn-pill btn-pill--lg" style="background:rgba(255,255,255,0.08); color:#faf7f0; border-color:rgba(255,255,255,0.2);" href="./README.md" data-i18n="close_cta_readme">
+            阅读完整文档 README
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-main">
+    <div class="container footer-inner">
+      <span>EXHIBITION PAPER WALL · MIT LICENSE · ZERO-BACKEND STATIC ARCHITECTURE</span>
+      <span>
+        <a href="./index.html">Live Gallery</a> ·
+        <a href="./papers.json">papers.json</a> ·
+        <a href="#top">Back to Top ↑</a>
+      </span>
+    </div>
+  </footer>
+
+  <div id="promo-toast" class="promo-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const I18N = {
+        zh: {
+          nav_arch: "7 层物理架构",
+          nav_read: "丝滑精读",
+          nav_mat: "材质标本",
+          nav_work: "部署与工作流",
+          nav_json: "papers.json",
+          nav_enter: "进入实体展厅 →",
+          hero_kicker: "OPEN-SOURCE EXHIBITION WALL · V1.0",
+          hero_title: "让每一篇学术论文，<br />挂进你的<em>私人美术馆</em>",
+          hero_lead:
+            "告别千篇一律的扁平论文列表。基于 7 层建筑展厅物理架构、真实石膏与清水混凝土贴图、水平不锈钢钢丝导轨与长尾夹物理微摆动，点击即可丝滑取下纸页并精读完整多页 PDF。纯静态零后端，双击即开，一键部署 GitHub Pages。",
+          hero_cta_live: "立即进入交互展厅 →",
+          hero_cta_deploy: "60 秒部署到 GitHub Pages",
+          hero_try_live: "进入真机展墙体验 ↗",
+          tab_wall: "展厅实景 4300K",
+          tab_reader: "丝滑 PDF 精读",
+          spec_1: "建筑空间深度体系",
+          spec_2: "严格 A4 纸张比例",
+          spec_3: "内置精读与真二维码",
+          spec_4: "双击直开 / 纯静态",
+          arch_kicker: "PHYSICAL SPACE ARCHITECTURE",
+          arch_title: "7 层 Z-Index 建筑级写实分层",
+          arch_desc:
+            "摆脱扁平卡片网格的廉价感，严格还原美术馆墙面、75° 顶置轨道射灯、离墙 1.5cm 钢丝投影与 100gsm 纸张微翘的统一光影逻辑。点击或悬停下方任意图层实时透视。",
+          iso_collapse: "合并实景视角",
+          iso_expand: "展开 3D 分层",
+          l0_t: "建筑展厅石膏墙与清水混凝土柱",
+          l0_d: "512×512 无缝平铺暖白石膏主墙 + 左侧清水混凝土结构柱、1px 伸缩缝与 12px 内阴影，锚定真实室内纵深。",
+          l1_t: "75° 顶部轨道射灯环境光场",
+          l1_d: "多组椭圆径向光斑支持暖光美术馆（4300K）与日光展厅（5400K）一键切换，全页投影方向严格一致。",
+          l2_t: "水平不锈钢钢丝导轨与锚栓投影",
+          l2_d: "编织金属质感拉丝钢丝与 1.5cm 离墙柔影，两端及每隔 3–4 篇自动排布透明 PNG 不锈钢固定锚栓。",
+          l3_t: "实体 A4 纸张、微翘三层影与纸纤维叠印",
+          l3_d: "锁定 210/297 比例、确定性 ±0.55° 自然微倾、底部双角微翘散射影，叠加 100gsm 纸纤维 multiply 质感。",
+          l4_t: "磨砂黑金属长尾夹物理夹持",
+          l4_d: "位于纸顶 16% / 84% 处咬住纸边，拉丝银提手压过钢丝；点击精读时夹子留在钢丝上，纸页顺滑滑出。",
+          l5_t: "博物馆展签、莫兰迪和纸胶带与 DOI 二维码",
+          l5_d: "硬卡纸展签内置 10 套出版商矢量标与实时生成的真可扫 DOI 二维码，配锯齿撕裂感低饱和和纸角标。",
+          l6_t: "极简毛玻璃控制胶囊与纯净摄影模式",
+          l6_d: "单行悬浮胶囊集成检索、年份/分区筛选、60%–140% 缩放、年份分轨、全景漫游，并可一键折叠隐藏。",
+          read_kicker: "TACTILE MICRO-PHYSICS & PDF DESK",
+          read_title: "点击取下纸页，丝滑进入多页精读",
+          read_desc:
+            "不是生硬弹窗，而是一场完整的物理取阅编排：鼠标轻触时纸角微微扬起，点击后从长尾夹下顺滑滑出并无缝切换为高分视网膜 PDF 阅读台。",
+          mini_hint: "↑ 悬停感受微摆动物理 · 点击进入完整精读",
+          step1_t: "顶部夹持点微摆动（Pendulum Hover）",
+          step1_d: "旋转轴心锁定于纸张顶部中点 50% 0%。鼠标移入时纸张下沿柔和抬起并拉深底层悬垂散射影，还原手指轻挑纸角查看的真实触感。",
+          step2_t: "GPU FLIP 离夹飞出与原位挂回",
+          step2_d: "点击瞬间记录纸页精确坐标与倾角，双黑色长尾夹留在钢丝上，纸页以 60fps 阻尼曲线平滑滑入深色阅览台；按 Esc 则反向优雅飞回原位。",
+          step3_t: "零闪烁多页 PDF 精读与学术档案抽屉",
+          step3_d: "首页 WebP 无缝过渡至 PDF.js 2× 高清 Canvas，支持连续滚动 / 单页翻阅、缩略图跳转、2.5× 细节放大镜、沉浸全屏，以及右侧一键复制 BibTeX / APA / GB/T 7714 引用。",
+          mat_kicker: "CURATED MATERIAL SPECIMENS",
+          mat_title: "全套 5 组建筑与五金物理素材内置即用",
+          mat_desc: "全部贴图均经过环形无缝边缘均衡处理（边缘色差 < 4/255），五金件均为真透明 RGBA PNG，无需自行寻找或抠图。",
+          m1_t: "暖白哑光石膏墙",
+          m1_d: "细腻石灰矿物微粒，环形无缝平铺，呈现柔和展厅基调。",
+          m2_t: "清水混凝土立柱",
+          m2_d: "安藤式浇筑质感、对拉孔与伸缩缝阴影，建立建筑空间锚点。",
+          m3_t: "100gsm 纸纤维纹",
+          m3_d: "叠印于 PDF 首页之上，赋予数字文档真实激光打印质感。",
+          m4_t: "磨砂黑长尾夹",
+          m4_d: "SDF 圆柱拉丝银提手与粉末喷涂黑钢夹体，带独立阴影。",
+          m5_t: "不锈钢钢丝锚栓",
+          m5_d: "含端头立柱锚栓与中段穿丝卡座，精准锚固每条导轨。",
+          work_kicker: "ZERO-FRICTION WORKFLOW",
+          work_title: "三种启动方式，60 秒发布个人主页",
+          work_desc: "单文件整合入口 + JSON 数据驱动。既可本地离线直接双击浏览与拖拽加论文，也内置 GitHub Actions 自动发布至 GitHub Pages。",
+          w1_t: "双击 index.html 直开",
+          w1_d: "无需 Python、Node 或本地服务。内置 file:// 原生适配，点击即可阅读全部 19 页 PDF；拖入任意本地 PDF 自动 2× 渲染首页并存入 IndexedDB。",
+          w2_t: "双击 论文展示墙.vbs",
+          w2_d: "Windows 静默启动无黑框，自动以 Edge / Chrome 独立无地址栏应用窗口打开展厅，关闭即退出无后台进程残留。",
+          w3_t: "Fork 后自动上线",
+          w3_d: "仓库内置 deploy-pages.yml 工作流：Fork 本项目、运行 gallery.py add 加入你的 PDF 并 push 至 main，即可生成专属学术展厅主页。",
+          copy_cmd: "复制命令",
+          close_kicker: "CURATE YOUR RESEARCH LEGACY",
+          close_title: "将你的下一篇发表成果，挂上这面墙",
+          close_desc: "立即打开内置 BIPV 实测论文的交互展厅，体验 7 层写实光影、长尾夹微摆动与丝滑多页 PDF 精读。",
+          close_cta_live: "打开交互论文展厅 →",
+          close_cta_readme: "阅读完整文档 README",
+        },
+        en: {
+          nav_arch: "7-Layer Physics",
+          nav_read: "Silky Reader",
+          nav_mat: "Materials",
+          nav_work: "Deploy & CLI",
+          nav_json: "papers.json",
+          nav_enter: "Enter Gallery →",
+          hero_kicker: "OPEN-SOURCE EXHIBITION WALL · V1.0",
+          hero_title: "Hang Every Published Paper<br />in Your <em>Private Gallery</em>",
+          hero_lead:
+            "Replace flat publication lists with a tactile 7-layer architectural exhibition wall. Built with seamless plaster & fair-faced concrete textures, tensioned stainless steel rails, binder-clip pendulum micro-physics, and silky FLIP multi-page PDF reading. Zero backend — double-click locally or deploy straight to GitHub Pages.",
+          hero_cta_live: "Launch Live Exhibition Wall →",
+          hero_cta_deploy: "Deploy on GitHub Pages in 60s",
+          hero_try_live: "Try Live Interactive Wall ↗",
+          tab_wall: "Gallery Warm 4300K",
+          tab_reader: "Silky PDF Reader",
+          spec_1: "Physical Depth System",
+          spec_2: "Strict A4 Sheet Ratio",
+          spec_3: "Built-in PDF & Real QR",
+          spec_4: "Double-Click / Static",
+          arch_kicker: "PHYSICAL SPACE ARCHITECTURE",
+          arch_title: "7-Layer Z-Index Architectural Realism",
+          arch_desc:
+            "Every cast shadow follows a single unified 75° overhead track-spotlight vector—combining mineral plaster, Shimizu concrete, 1.5 cm standoff cables, and 100 gsm paper curl depth. Click or hover any layer to inspect.",
+          iso_collapse: "Collapse Stack",
+          iso_expand: "Explode 3D Layers",
+          l0_t: "Warm Plaster Wall & Shimizu Concrete Column",
+          l0_d: "512×512 toroidally seamless mineral plaster paired with a left fair-faced concrete column, 1px expansion joint, and 12px ambient shadow.",
+          l1_t: "75° Overhead Track Spotlight Field",
+          l1_d: "Elliptical overhead light pools with instant toggle between Gallery Warm (4300K) and Daylight Museum (5400K).",
+          l2_t: "Stainless Steel Cable Rails & Standoff Anchors",
+          l2_d: "Braided metallic CSS wire casting a soft 1.5 cm wall shadow, anchored at both ends and every 3–4 papers with true-alpha hardware PNGs.",
+          l3_t: "A4 Printed Sheet, 3-Layer Curl Shadows & Paper Grain",
+          l3_d: "Strict 210/297 ratio, deterministic ±0.55° human tilt, flared bottom-corner gravity shadows, and 100 gsm cellulose grain multiply overlay.",
+          l4_t: "Matte-Black Metal Binder Clips",
+          l4_d: "Clamped at 16% and 84% along the top edge with wire handles crossing the steel rail—remaining pinned while the sheet detaches to read.",
+          l5_t: "Museum Cardstock Plaque, Washi Badges & DOI QR",
+          l5_d: "Archival cardstock plaque with 10 publisher SVG emblems, live scannable DOI QR code, and torn-edge Morandi washi tape labels.",
+          l6_t: "Minimal Frosted Glass Capsule & Clean Photo Mode",
+          l6_d: "Single-row floating dock with instant search, year/partition filters, 60%–140% zoom, year rails, panoramic pan, and one-click hide.",
+          read_kicker: "TACTILE MICRO-PHYSICS & PDF DESK",
+          read_title: "Unclip from the Rail, Glide into Deep Reading",
+          read_desc:
+            "Not an abrupt popup—a continuous physical ritual: gentle pendulum lift on hover, GPU-composited FLIP lift-off from under the binder clips, and instant retina PDF.js multi-page reading.",
+          mini_hint: "↑ Hover for Pendulum Lift · Click for Full Reader",
+          step1_t: "Top-Pivoted Pendulum Hover",
+          step1_d: "Anchored at transform-origin: 50% 0%, hovering softly lifts the lower edge of the A4 sheet while widening its bottom curl shadow.",
+          step2_t: "GPU FLIP Take-Down & Reverse Re-Clip",
+          step2_d: "Captures the exact screen rect and tilt angle, leaves the twin binder clips on the wire, and flies the paper at 60fps onto the dark reading desk (Esc returns it cleanly).",
+          step3_t: "Zero-Flash PDF.js Desk & Academic Dossier",
+          step3_d: "Cross-fades from the instant WebP cover to crisp 2× PDF.js canvases with Scroll & Single-Page modes, thumbnails, 2.5× magnifier loupe, focus mode, and BibTeX / APA / GB/T 7714 copy.",
+          mat_kicker: "CURATED MATERIAL SPECIMENS",
+          mat_title: "5 Physical Textures & Hardware Assets Included",
+          mat_desc: "All textures are mathematically edge-equalized for seamless tiling (edge delta < 4/255), and all hardware PNGs ship with crisp true-alpha transparency.",
+          m1_t: "Matte Plaster Wall",
+          m1_d: "Fine lime-plaster mineral grain tiled seamlessly at 512×512.",
+          m2_t: "Shimizu Concrete",
+          m2_d: "Architectural cast concrete column with formwork tie-holes and joint shadow.",
+          m3_t: "100gsm Paper Grain",
+          m3_d: "Multiplied over PDF covers for authentic matte laser-toner tactility.",
+          m4_t: "Matte Binder Clip",
+          m4_d: "SDF-shaded brushed steel wire handles & powder-coated spring steel jaw.",
+          m5_t: "Steel Cable Mounts",
+          m5_d: "End standoffs and slotted pass-through clamps extracted with clean alpha.",
+          work_kicker: "ZERO-FRICTION WORKFLOW",
+          work_title: "Three Launch Modes, 60-Second GitHub Pages Deploy",
+          work_desc: "Consolidated single-entry HTML + JSON data workflow. Double-click locally with zero server or push to GitHub for automated static Pages deployment.",
+          w1_t: "Double-Click index.html",
+          w1_d: "Zero Python, zero Node, zero server. Native file:// support reads full multi-page PDFs and persists drag-and-drop PDFs via IndexedDB.",
+          w2_t: "Silent Desktop Window (.vbs)",
+          w2_d: "Opens Edge/Chrome in borderless --app mode with no terminal window and zero background process left behind.",
+          w3_t: "Auto-Deploy GitHub Pages",
+          w3_d: "Built-in GitHub Actions workflow publishes your wall automatically on every push to main.",
+          copy_cmd: "Copy Commands",
+          close_kicker: "CURATE YOUR RESEARCH LEGACY",
+          close_title: "Hang Your Next Publication on This Wall",
+          close_desc: "Explore the live interactive gallery preloaded with a real 19-page Elsevier BIPV study, 7-layer lighting, and silky PDF reading.",
+          close_cta_live: "Open Live Exhibition Wall →",
+          close_cta_readme: "Read Full README",
+        },
+      };
+
+      const LAYER_LABELS = [
+        "LAYER 00 · WALL + SHIMIZU CONCRETE",
+        "LAYER 01 · 75° TRACK SPOTLIGHT FIELD",
+        "LAYER 02 · STAINLESS STEEL CABLE RAIL",
+        "LAYER 03 · PRINTED A4 PAPER + GRAIN",
+        "LAYER 04 · MATTE BLACK BINDER CLIPS",
+        "LAYER 05 · MUSEUM PLAQUE + DOI QR",
+        "LAYER 06 · FROSTED GLASS CAPSULE",
+      ];
+
+      let currentLang = "zh";
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("promo-toast");
+        el.textContent = msg;
+        el.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2200);
+      }
+
+      // 1. Bilingual switcher
+      function applyLang(lang) {
+        currentLang = lang;
+        const dict = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.getElementById("lang-toggle").textContent = lang === "zh" ? "EN" : "中文";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key]) el.innerHTML = dict[key];
+        });
+        const collapsed = document.getElementById("iso-stack").classList.contains("is-collapsed");
+        document.getElementById("iso-explode-toggle").textContent = collapsed ? dict.iso_expand : dict.iso_collapse;
+      }
+
+      document.getElementById("lang-toggle").addEventListener("click", () => {
+        applyLang(currentLang === "zh" ? "en" : "zh");
+      });
+
+      // 2. Hero live screenshot switcher + subtle 3D parallax
+      document.querySelectorAll(".showcase-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const shot = btn.dataset.shot;
+          document.querySelectorAll(".showcase-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
+          document.getElementById("shot-wall").classList.toggle("is-active", shot === "wall");
+          document.getElementById("shot-reader").classList.toggle("is-active", shot === "reader");
+        });
+      });
+
+      const bezel = document.getElementById("hero-bezel");
+      bezel.addEventListener("mousemove", (e) => {
+        const r = bezel.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        bezel.style.transform = `rotateY(${(nx * 5).toFixed(2)}deg) rotateX(${(-ny * 4).toFixed(2)}deg)`;
+      });
+      bezel.addEventListener("mouseleave", () => {
+        bezel.style.transform = "";
+      });
+
+      // 3. Interactive 7-Layer 3D Exploded Inspector
+      const plates = Array.from(document.querySelectorAll(".iso-plate"));
+      const rows = Array.from(document.querySelectorAll(".layer-row"));
+      const activeLabel = document.getElementById("iso-active-label");
+      const isoStack = document.getElementById("iso-stack");
+
+      function selectLayer(idx) {
+        activeLabel.textContent = LAYER_LABELS[idx] || "";
+        plates.forEach((p) => {
+          const i = Number(p.dataset.layer);
+          p.classList.toggle("is-active", i === idx);
+          p.classList.toggle("is-dimmed", i !== idx);
+        });
+        rows.forEach((r) => r.classList.toggle("is-active", Number(r.dataset.layer) === idx));
+      }
+
+      plates.forEach((p) => {
+        p.addEventListener("click", () => selectLayer(Number(p.dataset.layer)));
+        p.addEventListener("mouseenter", () => selectLayer(Number(p.dataset.layer)));
+      });
+      rows.forEach((r) => {
+        r.addEventListener("click", () => selectLayer(Number(r.dataset.layer)));
+        r.addEventListener("mouseenter", () => selectLayer(Number(r.dataset.layer)));
+      });
+
+      document.getElementById("iso-explode-toggle").addEventListener("click", () => {
+        const collapsed = isoStack.classList.toggle("is-collapsed");
+        const dict = I18N[currentLang];
+        document.getElementById("iso-explode-toggle").textContent = collapsed ? dict.iso_expand : dict.iso_collapse;
+      });
+
+      // 4. Copy CLI snippet
+      document.getElementById("cli-copy-btn").addEventListener("click", async () => {
+        const text = [
+          "git clone https://github.com/<your-username>/exhibition-paper-wall.git",
+          "cd exhibition-paper-wall",
+          'python gallery.py add path/to/your-paper.pdf --journal "Nature Energy" --partition "CAS Q1 / JCR Q1" --badge "Top"',
+          "python gallery.py build",
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_err) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showToast(currentLang === "zh" ? "已复制终端工作流命令" : "CLI commands copied");
+      });
+    })();
+  </script>
+</body>
+</html>

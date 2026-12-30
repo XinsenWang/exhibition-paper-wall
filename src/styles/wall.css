@@ -1,0 +1,410 @@
+/* ==========================================================================
+   Layers 0, 1 & 2: Architectural Wall, Concrete Column, Track Lighting,
+   and Horizontal Stainless Steel Cable Rails
+   ========================================================================== */
+
+/* Viewport Frame & Panoramic Canvas Support */
+.gallery-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: filter 0.45s var(--ease-flip-in), transform 0.45s var(--ease-flip-in);
+}
+
+.gallery-viewport.is-panoramic {
+  height: 100vh;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.gallery-viewport.is-panoramic.is-dragging {
+  cursor: grabbing;
+}
+
+body.is-reader-open .gallery-viewport {
+  filter: brightness(0.68) blur(4px);
+}
+
+/* Layer 0: Architectural Plaster Wall Surface */
+.gallery-canvas {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+
+  /* Seamless 512x512 matte mineral plaster texture */
+  background-color: var(--wall-base-tint);
+  background-image: url("../../assets/textures/wall-plaster.webp");
+  background-repeat: repeat;
+  background-size: 512px 512px;
+  z-index: var(--z-wall);
+}
+
+.gallery-viewport.is-panoramic .gallery-canvas {
+  width: max-content;
+  min-width: 100vw;
+  min-height: 100vh;
+  padding-right: 160px;
+}
+
+/* Layer 0b: Left Structural Fair-Faced Concrete Column (Shimizu Concrete) */
+.concrete-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--concrete-width);
+  z-index: 2;
+
+  background-color: var(--concrete-base-tint);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 16%,
+      rgba(0, 0, 0, 0.02) 78%,
+      rgba(0, 0, 0, 0.16) 98%,
+      rgba(22, 20, 18, 0.42) 100%
+    ),
+    url("../../assets/textures/wall-concrete.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 384px 384px;
+
+  /* 1px architectural expansion joint + 12px ambient shadow cast onto plaster wall */
+  border-right: 1px solid rgba(38, 35, 31, 0.48);
+  box-shadow:
+    inset -2px 0 3px rgba(255, 255, 255, 0.11),
+    6px 0 14px -2px rgba(25, 21, 17, 0.24),
+    14px 0 26px -6px rgba(25, 21, 17, 0.12);
+}
+
+/* Subtle architectural formwork tie-hole accents on concrete column */
+.concrete-column::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(28, 26, 24, 0.26) 0 3.2px,
+    rgba(255, 255, 255, 0.16) 3.4px 4.4px,
+    transparent 4.6px
+  );
+  background-size: var(--concrete-width) 260px;
+  background-position: 0 72px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Subtle architectural horizontal expansion reveal at top of concrete pillar */
+.concrete-column::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 519px,
+    rgba(25, 23, 21, 0.14) 519px 520px,
+    rgba(255, 255, 255, 0.12) 520px 521px
+  );
+  pointer-events: none;
+}
+
+/* Minimal Museum Wall Title Plaque (etched delicately into upper wall space) */
+.wall-curatorial-header {
+  position: relative;
+  z-index: 4;
+  margin-left: var(--concrete-width);
+  padding: 46px var(--rail-padding-x) 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.curatorial-title-block {
+  max-width: 720px;
+}
+
+.curatorial-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+
+.curatorial-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.08;
+  color: rgba(28, 26, 24, 0.88);
+  margin: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.curatorial-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.curatorial-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(35, 31, 26, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.curatorial-stat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-bronze);
+}
+
+/* Layer 1: Overhead Track Spotlight Environment Lighting Field (75 deg) */
+.lighting-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lighting);
+  pointer-events: none;
+  background-image:
+    /* Primary warm track-light pools across ceiling line */
+    radial-gradient(ellipse 30% 42% at 22% -4%, var(--spot-color-core) 0%, var(--spot-color-mid) 46%, transparent 78%),
+    radial-gradient(ellipse 32% 45% at 52% -6%, var(--spot-color-core) 0%, var(--spot-color-mid) 48%, transparent 80%),
+    radial-gradient(ellipse 30% 42% at 82% -4%, var(--spot-color-core) 0%, var(--spot-color-mid) 46%, transparent 78%),
+    /* Subtle overall ceiling wash & gallery floor attenuation vignette */
+    linear-gradient(
+      180deg,
+      var(--ambient-top-glow) 0%,
+      var(--wall-tint-overlay) 22%,
+      transparent 55%,
+      var(--ambient-bottom-vignette) 100%
+    ),
+    radial-gradient(ellipse 92% 85% at 52% 44%, transparent 62%, var(--ambient-side-vignette) 100%);
+  transition: opacity 0.5s ease;
+}
+
+/* Exhibition Rails Stack */
+.exhibition-rails {
+  position: relative;
+  z-index: var(--z-cable);
+  padding: 28px 0 156px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap-y);
+}
+
+/* Single Horizontal Rail Band */
+.cable-rail-section {
+  position: relative;
+  width: 100%;
+  padding-top: 22px;
+}
+
+/* Etched Metal Year / Rail Marker on the Left Concrete Column (below cable anchor) */
+.concrete-rail-marker {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  width: var(--concrete-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+  pointer-events: none;
+  user-select: none;
+}
+
+.concrete-marker-year {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(32, 30, 27, 0.72);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.36),
+    0 -1px 0 rgba(18, 16, 14, 0.22);
+  padding: 3px 8px;
+  border-top: 1px solid rgba(36, 33, 29, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.05));
+  border-radius: 2px;
+}
+
+.concrete-marker-sub {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(42, 39, 35, 0.56);
+}
+
+/* Layer 2: Tensioned Horizontal Stainless Steel Cable & Cast Wall Shadow */
+.steel-cable-track {
+  position: absolute;
+  top: 22px;
+  left: calc(var(--concrete-width) * 0.5);
+  right: 16px;
+  height: 2px;
+  z-index: var(--z-cable);
+  pointer-events: none;
+
+  /* Braided stainless steel metallic sheen */
+  background:
+    repeating-linear-gradient(
+      62deg,
+      rgba(255, 255, 255, 0.28) 0 2px,
+      rgba(52, 56, 60, 0.22) 2px 4px
+    ),
+    linear-gradient(
+      180deg,
+      #f2f4f6 0%,
+      #c6cbd0 42%,
+      #7c8288 78%,
+      #595e64 100%
+    );
+
+  /* Realistic ~1.5cm wall stand-off soft downward cable shadow */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28),
+    0 7px 3px rgba(24, 20, 15, 0.18),
+    0 9px 7px rgba(24, 20, 15, 0.09);
+}
+
+/* Stainless Steel Wall Standoff Anchors (using cropped true-alpha hardware PNGs) */
+.cable-anchor {
+  position: absolute;
+  top: 23px;
+  transform: translate(-50%, -50%);
+  z-index: 24;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(1px 5px 4px rgba(18, 15, 11, 0.34));
+}
+
+.cable-anchor--left {
+  left: calc(var(--concrete-width) * 0.54);
+  width: 34px;
+  height: auto;
+}
+
+.cable-anchor--right {
+  right: 8px;
+  left: auto;
+  transform: translate(0, -50%) scaleX(-1);
+  width: 32px;
+  height: auto;
+}
+
+.cable-anchor--mid {
+  width: 28px;
+  height: auto;
+  opacity: 0.96;
+}
+
+/* Papers Row Suspended Along the Cable */
+.rail-papers-row {
+  position: relative;
+  margin-left: var(--concrete-width);
+  padding: 20px var(--rail-padding-x) 30px;
+  display: grid;
+  grid-template-columns: repeat(var(--rail-cols, 5), minmax(0, 1fr));
+  gap: var(--paper-gap-x);
+  align-items: start;
+  z-index: var(--z-paper);
+}
+
+.gallery-viewport.is-panoramic .rail-papers-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 54px;
+}
+
+.gallery-viewport.is-panoramic .paper-hang-unit {
+  width: 256px;
+  flex: 0 0 256px;
+}
+
+/* Empty Gallery State */
+.gallery-empty-state {
+  margin: 40px auto;
+  margin-left: calc(var(--concrete-width) + 44px);
+  max-width: 460px;
+  padding: 36px 32px;
+  background: rgba(252, 251, 248, 0.86);
+  border: 1px dashed rgba(35, 31, 26, 0.22);
+  border-radius: 6px;
+  text-align: center;
+  box-shadow: 0 12px 26px -8px rgba(24, 20, 15, 0.14);
+}
+
+.gallery-empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.gallery-empty-state p {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  margin: 0 0 18px;
+  line-height: 1.6;
+}
+
+/* Clean Photography Mode hides curatorial clutter & placeholder slot */
+body.is-clean-mode .wall-curatorial-header,
+body.is-clean-mode .paper-add-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .wall-curatorial-header {
+    padding: 28px 18px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .concrete-marker-year {
+    font-size: 10px;
+    padding: 2px 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .concrete-marker-sub {
+    display: none;
+  }
+
+  .cable-anchor--left {
+    width: 24px;
+  }
+
+  .cable-anchor--right,
+  .cable-anchor--mid {
+    width: 22px;
+  }
+}
